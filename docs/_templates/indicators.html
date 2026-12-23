@@ -1,0 +1,24 @@
+<aside id="indicators" class="side sticky">
+  <h2>Indicator lights</h2>
+  <p>Give the lamp 30 seconds after connecting USB-C, then read the repeating pattern.</p>
+  <h3>CONN <span>Green · Connection</span></h3>
+  <ul class="conn">
+    <li><i class="solid"></i>Steady <span>Connected</span></li>
+    <li><i class="updating"></i>Two brief gaps <span>Updating firmware</span></li>
+    <li><i class="blink"></i>Blinking <span>Joining or reconnecting</span></li>
+    <li><i></i>Off <span>Offline or waiting</span></li>
+  </ul>
+  <h3>STAT <span>Red · Power</span></h3>
+  <ul class="stat">
+    <li><i class="single"></i>Short flash <span>Power available</span></li>
+    <li><i class="blink"></i>Twice a second <span>Light output disabled</span></li>
+    <li><i class="double"></i>Two short flashes <span>USB power fault</span></li>
+    <li><i class="four"></i>Four short flashes <span>Voltage override active</span></li>
+  </ul>
+  <p>During USB setup, rapid red blinking means negotiation. Three short
+    flashes indicate usable power. Two <strong>long</strong> flashes mean
+    the lamp could not get a suitable USB supply.</p>
+  <h3>CONN + STAT</h3>
+  <p>Both flash rapidly during Identify or after holding
+    <a href="{% if pagename != 'help' %}{{ pathto('help') }}{% endif %}#reset-the-lamp">PAIR for five seconds</a>.</p>
+</aside>

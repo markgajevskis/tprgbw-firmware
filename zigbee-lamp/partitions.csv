@@ -1,0 +1,11 @@
+# Name,   Type, SubType, Offset, Size, Flags
+nvs,      data, nvs,             , 0x6000,
+otadata,  data, ota,             , 0x2000,
+phy_init, data, phy,             , 0x1000,
+# Optional USB-provisioned PCB identity in the existing gap before factory.
+board_id, 0x40, 0x00,   0x12000, 0x1000, readonly
+factory,  app,  factory,         , 940K,
+zb_fct,   data, fat,             , 1K,
+# Preserve every beta partition. Updates alternate above the USB recovery image.
+ota_0,    app,  ota_0,   0x110000, 0x170000,
+ota_1,    app,  ota_1,   0x280000, 0x170000,

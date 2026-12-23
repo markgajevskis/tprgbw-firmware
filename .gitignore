@@ -1,0 +1,24 @@
+# Local tools and site preview
+.agents/
+.aws/
+.claude/
+.codex/
+.vscode/
+/.venv/
+/build/
+node_modules/
+__pycache__/
+.DS_Store
+
+# Hardware files are maintained separately.
+/tprgbW_Schematics.pdf
+
+# Pre-release images are retained locally for USB and ZHA regression tests.
+/releases/[1-9]/
+/releases/10/
+
+# The only PEM file in source is the release verification key.
+*.pem
+*.key
+*.p12
+!/releases/signing-public.pem

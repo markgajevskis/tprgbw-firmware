@@ -1,0 +1,86 @@
+{% extends "layout.html" %}
+{% set title = "Test a ZHA update" %}
+{% block article %}
+<section>
+  <div class="eyebrow">Local preview</div>
+  <h1>Test a ZHA update</h1>
+  <p>Update one lamp from <strong>{{ test_usb.firmware }}</strong> to
+    <strong>{{ firmware }}</strong> through Home Assistant.
+    If the lamp already runs an earlier signed build,
+    <a href="#home-assistant">skip USB setup</a>.</p>
+  <section>
+    <h2>1. Prepare one lamp</h2>
+    <p>Use a v0.2 or v0.3 lamp near the coordinator. A lamp on
+      <strong>{{ firmware }}</strong> is already up to date.</p>
+    <p>To prepare a spare lamp, connect it with a USB-C data cable and open this page in Chrome or Edge.
+      Choose the board revision and select <strong>Install via USB</strong>.
+      <a href="{{ pathto('pair') }}">Pair the lamp</a> if needed.</p>
+    {% if test_usb.number < 6 and number >= 6 %}
+    <div class="admonition"><p>Use a lamp with a working voltage sensor.
+      The saved voltage override requires build +6 or later.</p></div>
+    {% endif %}
+  </section>
+  <section id="home-assistant">
+    <h2>2. Add the update to Home Assistant</h2>
+    <ol>
+      <li><a href="{{ pathto('tprgbw-' ~ firmware ~ '.zip', 1) }}" download>Download the {{ firmware }} update kit (.zip)</a>
+        and extract it on your computer.</li>
+      <li>Copy only <code>zigbee_ota</code> into the Home Assistant folder containing
+        <code>configuration.yaml</code>. If replacing an earlier update, copy the
+        <code>.ota</code> file first and <code>index.json</code> last.
+        Keep the existing YAML. If ZHA still offers the old version, reload
+        ZHA when all transfers have finished.</li>
+      <li>If this local source is new, back up <code>configuration.yaml</code> and merge the
+        following settings into it. Add to any existing <code>zha:</code> section.
+        <div class="highlight-yaml"><pre>{{ local_yaml|e }}</pre></div>
+        Check the configuration and restart Home Assistant. The ZIP includes
+        <code>OTA.md</code> with instructions for opening the configuration folder.</li>
+    </ol>
+  </section>
+  <section id="verify">
+    <h2>3. Install and verify</h2>
+    <p>Allow about half an hour for the transfer. To test recovery, follow the
+      <a href="#power-loss">power loss procedure</a> before completing this step.</p>
+    <p>Open the lamp’s device page. If <strong>Firmware</strong> is missing after a USB upgrade,
+      choose <strong>Reconfigure → Start reconfiguration</strong> under <strong>Device info</strong>.
+      Wait for it to finish, then reopen the device page.
+      <a href="{{ pathto('help') }}#missing-firmware">Troubleshoot a missing update</a>.</p>
+    <p>In <strong>Settings → Updates</strong>, select the lamp and choose <strong>Install</strong>.
+      Keep the lamp and coordinator powered. Allow three minutes after the lamp restarts,
+      then <a href="{{ pathto('updates') }}#check-the-installed-version">check the installed version</a>.
+      It should read <strong>{{ firmware }}</strong> or <code>{{ '0x%08X'|format(number) }}</code>.</p>
+    {% if test_usb.number < 7 and number >= 7 %}
+    <p>While +{{ test_usb.number }} runs, follow progress in Home Assistant. The new
+      <strong>CONN</strong> double blink first appears during the restart check on +{{ number }}.</p>
+    {% elif test_usb.number >= 7 %}
+    <p>On +7 or later, two brief gaps in steady green <strong>CONN</strong> every two seconds
+      indicate an update in progress. The lamp uses its installed firmware to download the
+      update. Changes to the download process take effect on the next transfer.</p>
+    {% endif %}
+  </section>
+  <section id="recovery">
+    <h2>4. Check the lamp after restart</h2>
+    <p>Once the new build is confirmed, test the colour and white lights
+      separately and check the board temperature. Restart the lamp once.
+      Confirm the build number, board revision and saved calibration.</p>
+    <p>On a test network, leave the lamp powered and restart the coordinator.
+      Once ZHA is back, change one light while <strong>CONN</strong> is blinking.
+      Watch for steady green as soon as the coordinator replies. Repeat
+      without sending a command to check automatic recovery.</p>
+  </section>
+  <section id="power-loss">
+    <h2>Optional bench test for power loss</h2>
+    <p>Use a spare lamp on a single supply. Run this test while the lamp still has
+      <strong>+{{ test_usb.number }}</strong>, before completing the upgrade.</p>
+    <ol>
+      <li>Start the update. At about 30% on the progress bar, switch off the lamp’s
+        supply. Leave the coordinator and nearby routers powered.</li>
+      <li>Wait until both indicators go out. Restore power, let the lamp reconnect
+        and read <code>sw_build_id</code>. It should still report <strong>{{ test_usb.firmware }}</strong>.
+        Check that both light controls respond.</li>
+      <li>Once Home Assistant ends the interrupted attempt, choose <strong>Install</strong> again.
+        The download starts from zero. Let it finish and verify <strong>{{ firmware }}</strong>.</li>
+    </ol>
+  </section>
+</section>
+{% endblock %}

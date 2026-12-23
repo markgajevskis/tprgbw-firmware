@@ -1,0 +1,6 @@
+*.bin binary
+*.ota binary
+*.sh text eol=lf
+*.pem text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf

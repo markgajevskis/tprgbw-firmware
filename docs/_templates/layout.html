@@ -1,0 +1,95 @@
+{%- set pages = [('index', 'Start'), ('install', 'USB'), ('pair', 'Pairing'),
+                 ('updates', 'Updates'), ('console', 'Console'), ('help', 'Help')] -%}
+{%- set onward = {'install': ('pair', 'Pair with Home Assistant'), 'pair': ('updates', 'Set up updates'), 'updates': ('help', 'Troubleshooting')} -%}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f9faf7">
+  <title>{{ title|striptags|e }} · TPRGBW</title>
+  <link rel="icon" href="{{ pathto('_static/mark.svg', 1) }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ pathto('_static/guide.css', 1) }}?v={{ style_hashes.guide }}">
+  {% if pagename == 'index' %}
+  <link rel="stylesheet" href="{{ pathto('_static/start.css', 1) }}?v={{ style_hashes.start }}">
+  {% endif %}
+  {% set script = 'install' if pagename == 'ota-test' else pagename %}
+  {% if script in script_hashes %}
+  <script defer src="{{ pathto('_static/' ~ script ~ '.js', 1) }}?v={{ script_hashes[script] }}"></script>
+  {% endif %}
+  {% if pagename in ('updates', 'ota-test') %}
+  <script defer src="{{ pathto('_static/copy.js', 1) }}"></script>
+  {% endif %}
+</head>
+<body class="{{ pagename }}">
+<a class="skip" href="#guide">Skip to content</a>
+<header><div class="wrap bar">
+  <a class="brand" href="{{ pathto('index') }}"><img alt="" src="{{ pathto('_static/mark.svg', 1) }}" width="36" height="32">TPRGBW</a>
+  <nav aria-label="Lamp guide">
+    {% for name, label in pages %}
+    <a href="{{ pathto(name) }}"{% if name == pagename %} aria-current="page"{% endif %}>
+      {{ label }}{% if name == 'install' %}<span>&nbsp;install</span>{% endif %}
+    </a>
+    {% endfor %}
+  </nav>
+</div></header>
+<main class="wrap spread" id="guide">
+  <article>
+    {% block article %}{{ body }}{% endblock %}
+    {% if pagename == 'index' %}
+    <ol class="paths">
+      {% for name, label, hint in [
+        ('install', 'Install over USB', 'Start here with a new board and a USB-C data cable.'),
+        ('pair', 'Pair with Home Assistant', 'Join your Zigbee network and try both lights.'),
+        ('updates', 'Update over Zigbee', 'Set up wireless updates for paired lamps.')
+      ] %}
+      <li><a href="{{ pathto(name) }}"><span aria-hidden="true">{{ loop.index }}</span>
+        <div><strong>{{ label }}</strong><small>{{ hint }}</small></div>
+      </a></li>
+      {% endfor %}
+    </ol>
+    <p class="wired-link">Using a wired controller? <a href="{{ pathto('rs485') }}">Set up RS-485</a></p>
+    {% elif pagename == 'console' %}
+      {% include 'console.html' %}
+    {% endif %}
+  </article>
+  {% if pagename == 'index' %}
+    {% include 'controls.html' %}
+  {% elif pagename == 'install' %}
+    {% include 'installer.html' %}
+  {% elif pagename == 'ota-test' %}
+    {% with firmware=test_usb.firmware, number=test_usb.number, manifest_hash=test_usb.manifest_hash %}
+      {% include 'installer.html' %}
+    {% endwith %}
+  {% elif pagename == 'calibrate' %}
+    {% include 'calibration.html' %}
+  {% elif pagename == 'rs485' %}
+    {% include 'rs485.html' %}
+  {% elif pagename in ('pair', 'help') %}
+    {% include 'indicators.html' %}
+  {% elif pagename == 'updates' %}
+    <aside class="side sticky">
+      <h2>Release details</h2>
+      <dl>
+        <dt>Firmware</dt><dd><code>{{ firmware }}</code></dd>
+        <dt>ZHA version</dt><dd><code>{{ '0x%08X'|format(number) }}</code></dd>
+        <dt>Compatible boards</dt><dd>v0.3 (latest) and v0.2</dd>
+      </dl>
+      <p>{{ changelog|e }}</p>
+      <p>New USB installations already include this build.</p>
+      <p><a href="{{ pathto('SHA256SUMS', 1) }}" download>Download checksums (SHA-256)</a></p>
+    </aside>
+  {% endif %}
+  {% if pagename in onward %}
+    {% set target, next_label = onward[pagename] %}
+    <a class="next" href="{{ pathto(target) }}">{{ next_label }} <span aria-hidden="true">→</span></a>
+  {% endif %}
+</main>
+<footer class="wrap">
+  <span>TPRGBW &nbsp; / &nbsp; v0.2 &amp; v0.3</span>
+  <span>{{ firmware }}{% if preview %} &nbsp; · &nbsp; Local preview{% endif %}</span>
+  <a href="{{ pathto('_static/licenses.txt', 1) }}">Licences</a>
+  {% if not preview %}<a href="https://github.com/markgajevskis/tprgbw-firmware">GitHub</a>{% endif %}
+</footer>
+</body>
+</html>

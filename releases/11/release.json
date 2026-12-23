@@ -1,0 +1,14 @@
+{
+  "version": "0.1.0+11",
+  "build": {
+    "esp_idf": "v6.1-dev-3863-g338f341110",
+    "elf_sha256": "bc96d2f39b68bd8a56cdf73c1cf0faa0ae55b35eea4d618dc788ee8aa022ee45"
+  },
+  "sha256": {
+    "bootloader.bin": "8f4f632c69ede00bf9bcadfcd373998cd1aea1ca6581ec035a2f5b4391016399",
+    "partition-table.bin": "3523faab99617cd92707a33200ded51f347f996caadf9144799eb55b9951eb0c",
+    "ota_data_initial.bin": "7d2c7ac4888bfd75cd5f56e8d61f69595121183afc81556c876732fd3782c62f",
+    "zigbee-lamp.bin": "b683dc4084d1bf5c28a8150d9f565562b3d4af65be5d927dbdf9fcf105903c9d"
+  },
+  "ota_sha256": "78038320e8eb9cbb6aec181b1c3441372a4284765d51bdf62b7c30268625cb13"
+}

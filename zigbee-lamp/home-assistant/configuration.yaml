@@ -1,0 +1,7 @@
+# Merge into an existing zha section if present. Keep the default providers.
+zha:
+  zigpy_config:
+    ota:
+      extra_providers:
+        - type: zigpy_local
+          index_file: /config/zigbee_ota/tprgbw/index.json

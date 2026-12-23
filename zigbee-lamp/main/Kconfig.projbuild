@@ -1,0 +1,80 @@
+menu "TPRGBW power and temperature"
+    config TPRGBW_DISABLE_VOLTAGE_CHECK
+        bool "Disable PSU voltage checking (debug only)"
+        default n
+        help
+            Log the divider reading but ignore it for AUX and USB PD LED output.
+            A valid 9-12 V USB PD contract is still required on USB.
+            Automatic STUSB4531 startup profile programming is deferred.
+            Use only with independently verified power. Incorrect rail voltage
+            can damage the LEDs.
+    config TPRGBW_DISABLE_LED_LIMITS
+        bool "Disable LED power limiting on AUX and USB PD"
+        default n
+        help
+            Pass requested RGBW duties through without scaling for the LED
+            cap, supply rating, board reserve or PD utilization. The load
+            can exceed the negotiated USB current or the AUX supply rating.
+            Use only with a load verified for the supply and board.
+            Zero source and channel ratings still disable their outputs.
+            This does not change voltage checks, PD negotiation or maintenance shutdown.
+    config TPRGBW_LED_CAP_MW
+        int "Maximum combined LED power (mW)"
+        range 0 36000
+        default 30000
+        help
+            Applies to AUX and PD. PD also limits this to the negotiated budget.
+            This is an average PWM power estimate, not a measured current limit.
+    config TPRGBW_BOARD_RESERVE_MW
+        int "Power reserved for MCU, regulator and board (mW)"
+        range 500 10000
+        default 2000
+    config TPRGBW_AUX_POWER_MW
+        int "AUX supply rated input power at 12 V (mW)"
+        range 0 200000
+        default 24000
+        help
+            Set the continuous output rating of the connected 12 V PSU:
+            1 A = 12000 mW, 2 A = 24000 mW, 3 A = 36000 mW.
+            The board reserve is subtracted before applying the combined
+            LED cap. A larger PSU does not override Maximum combined LED
+            power. Zero inhibits LED output on AUX. This build-time setting
+            takes effect after rebuilding and flashing the firmware.
+    config TPRGBW_COMBINED_FULL_MW
+        int "All channels combined at full duty, 12 V (mW; 0 if unknown)"
+        range 0 800000
+        default 0
+        help
+            Measured upper bound for the installed strips with every MOSFET
+            actually at 100% duty, before any software capping, with the
+            rail stable at 12 V. The earlier 30 W aggregate assumption was
+            invalidated by individual readings and supply voltage sag.
+            This refines the estimate; it does not raise the configured cap.
+            Update this value when changing strips. Set 0 to rely solely on
+            the individual channel ratings below. Do not use measurements
+            taken while the limiter was reducing the PWM duties.
+    config TPRGBW_PD_UTILIZATION_PERCENT
+        int "Usable percentage of negotiated PD power"
+        range 10 100
+        default 90
+    config TPRGBW_RED_MW
+        int "Red channel full-duty power at 12 V (mW; 0 disables channel)"
+        range 0 200000
+        default 9600
+    config TPRGBW_GREEN_MW
+        int "Green channel full-duty power at 12 V (mW; 0 disables channel)"
+        range 0 200000
+        default 10200
+    config TPRGBW_BLUE_MW
+        int "Blue channel full-duty power at 12 V (mW; 0 disables channel)"
+        range 0 200000
+        default 9100
+    config TPRGBW_WHITE_MW
+        int "White channel full-duty power at 12 V (mW; 0 disables channel)"
+        range 0 200000
+        default 19000
+    config TPRGBW_TEMP_OFFSET_CENTI_C
+        int "Board temperature calibration offset (0.01 C)"
+        range -2000 2000
+        default 0
+endmenu

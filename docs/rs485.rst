@@ -1,0 +1,35 @@
+Set up RS-485
+=============
+
+Use a wired Modbus controller alongside Zigbee. Each lamp on the cable
+needs its own address. RS-485 is off until you assign one.
+
+Save an address
+---------------
+
+#. Install :doc:`firmware 0.1.0 or later <install>`. Leave the lamp
+   disconnected from the RS-485 bus.
+#. Connect **J3** to your computer with a USB-C data cable. Close the
+   serial console. Open this page in Chrome or Edge.
+#. Choose an unused address from **1 to 247**. For the original TPRGB
+   controller, use **1 to 31**. Choose **Save address** and select the
+   lamp's USB port.
+#. Once saved, disconnect all power, including USB. Reconnect the lamp
+   to the bus and restore power. The address survives firmware updates.
+
+To stop using the bus, select **Disable RS-485**, save the setting and
+restart the lamp.
+
+Connect a controller
+--------------------
+
+Use **J4 pin 3** for **A** and **pin 4** for **B**. Pin 2 is ground.
+Pin 1 carries 12 V. Keep it separate from the data connections.
+
+Select **Modbus RTU**, **19200 baud**, **8 data bits**, **no parity**
+and **1 stop bit**. Read holding register ``0x0100`` at the lamp's address.
+The expected reply is ``0x5450``.
+
+The last command for each light takes effect. Changing white over
+Modbus leaves the Zigbee colour setting alone. The same power limits
+apply to both control methods.

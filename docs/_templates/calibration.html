@@ -1,0 +1,51 @@
+<aside class="side sticky" id="calibration" aria-label="Voltage calibration">
+  <div class="eyebrow">USB calibration</div>
+  <div class="cal-controls">
+    <button id="connect" type="button" disabled>Connect</button>
+    <button id="read" type="button" disabled>Read again</button>
+  </div>
+  <p role="status">JavaScript is required for calibration.</p>
+  <div id="guard-warning" hidden>
+    <strong id="guard-title"></strong>
+    <p id="guard-message"></p>
+    <button id="protect" type="button" disabled>Restore voltage checks</button>
+  </div>
+  <dl>
+    <dt>Before correction</dt><dd id="divider">—</dd>
+    <dt>Corrected rail</dt><dd id="voltage">—</dd>
+    <dt>Saved correction</dt><dd id="gain">—</dd>
+  </dl>
+  <details id="adc-details" hidden>
+    <summary>ADC measurements</summary>
+    <dl>
+      <dt>Rail minimum</dt><dd id="rail-low"></dd>
+      <dt>Rail maximum</dt><dd id="rail-high"></dd>
+      <dt>Rail variation</dt><dd id="rail-span"></dd>
+      <dt>GPIO0 at 6 dB</dt><dd id="pin-main"></dd>
+      <dt>GPIO0 at 2.5 dB</dt><dd id="pin-check"></dd>
+      <dt>ADC code at 6 dB</dt><dd id="adc-code"></dd>
+    </dl>
+    <button id="copy-readings" type="button" hidden>Copy readings</button>
+  </details>
+  <div id="trim">
+    <label for="meter">Multimeter reading (V)</label>
+    <input id="meter" type="text" inputmode="decimal" autocomplete="off" disabled
+           placeholder="e.g. 11.98" aria-describedby="preview">
+    <p id="preview" aria-live="polite"></p>
+    <button type="button" id="save" disabled>Save calibration</button>
+    <button type="button" id="restore" disabled>Restore default</button>
+  </div>
+  <details id="override-options" hidden>
+    <summary>Voltage check override</summary>
+    <p><strong>Risk of LED damage.</strong> This lamp will ignore the voltage sensor
+      on AUX and USB-C PD, including after restarts and updates.</p>
+    <p>Use a regulated 12 V supply. Check that the voltage at the lamp’s AUX input stays steady with both lights off.</p>
+    <label for="override-meter">Measured AUX voltage (V)</label>
+    <input id="override-meter" type="text" inputmode="decimal" autocomplete="off" disabled
+           placeholder="10.8–13.2" aria-describedby="override-hint">
+    <p id="override-hint" aria-live="polite"></p>
+    <label class="confirm-override"><input id="confirm-override" type="checkbox" autocomplete="off" disabled>
+      I verified the supply and accept disabling voltage checks on both inputs.</label>
+    <button id="override" type="button" disabled>Save override</button>
+  </details>
+</aside>

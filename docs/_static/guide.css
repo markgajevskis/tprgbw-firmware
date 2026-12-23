@@ -1,0 +1,253 @@
+:root {
+  --ink: #172625;
+  --muted: #526461;
+  --paper: #f9faf7;
+  --line: #d3ddd7;
+  --link: #046452;
+  --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  color: var(--ink);
+  background: var(--paper);
+  font: 17px/1.6 "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+* { box-sizing: border-box }
+body, h1, h2, h3, ul, ol, dl, p, pre, dd { margin: 0 }
+a { color: var(--link); text-underline-offset: .2em; text-decoration-thickness: 1px }
+a:hover { text-decoration-thickness: 2px }
+:focus-visible { outline: 3px solid #da8327; outline-offset: 4px }
+.wrap { width: min(1120px, 88%); margin-inline: auto }
+.skip { position: absolute; top: -50px; background: white; padding: 8px 18px }
+.skip:focus { top: 0 }
+header { border-bottom: 1px solid var(--line) }
+.bar, .brand, nav, nav a, footer { display: flex; align-items: center }
+.bar { justify-content: space-between }
+.brand, nav a { color: var(--ink); text-decoration: none }
+.brand { font-size: 21px; font-weight: 750; gap: 11px; letter-spacing: -.03em }
+nav { gap: clamp(14px, 3.2vw, 42px) }
+nav a {
+  font-size: 15px; font-weight: 550; min-height: 82px;
+  color: var(--muted); box-shadow: inset 0 -3px transparent;
+}
+nav a:hover, nav a[aria-current] { color: var(--link); box-shadow: inset 0 -3px }
+.spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(34%, 350px);
+  align-items: start;
+  column-gap: clamp(40px, 7vw, 108px);
+  padding-block: clamp(46px, 6vw, 86px);
+}
+article { min-width: 0 }
+h1, h2, h3, strong { font-weight: 650 }
+h1 { font-size: clamp(38px, 4vw, 54px); line-height: 1.08; letter-spacing: -.052em }
+h2 { line-height: 1.22; font-size: 25px; letter-spacing: -.028em }
+p { color: #3e514f }
+article p + p, li + li, article p + :is(ul, ol), article :is(ol, ul) + p { margin-top: .8em }
+article h1 + p {
+  margin-top: 20px; font-size: 1.13rem; line-height: 1.52;
+  text-wrap: pretty; color: var(--muted);
+}
+article section section { margin-top: 38px }
+article h2 { margin-bottom: 14px; text-wrap: pretty }
+article ul, article ol { padding-left: 1.35em }
+article li { padding-left: .4em }
+li::marker { color: var(--link); font-weight: 600 }
+strong { color: var(--ink) }
+code, pre, .eyebrow, footer { font-family: var(--mono) }
+code, pre { font-size: .88em }
+article code { padding: .08em .25em; background: #e8eee8; overflow-wrap: anywhere }
+.eyebrow { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; font-weight: 600 }
+.eyebrow { color: var(--link); margin-bottom: 15px }
+.side { border-top: 2px solid var(--ink); padding-top: 22px; font-size: 15px }
+.sticky { position: sticky; top: 30px }
+.side h2 { font-size: 22px }
+.side p { margin-top: 10px }
+.side dl { margin-block: 18px; padding-block: 2px 18px; border-bottom: 1px solid var(--line) }
+.side dt, .side dd { display: inline }
+.side dt { color: var(--muted) }
+.side dd { display: block; margin-bottom: 10px; font-size: 17px; font-weight: 600 }
+.side dd:last-child { margin-bottom: 0 }
+.side h3 { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); font: 600 15px var(--mono) }
+.side h3 span { font: 14px "Segoe UI", Arial, sans-serif; color: var(--muted); margin-left: .4em }
+#indicators ul { list-style: none; padding: 0 }
+#indicators .conn { --pulse: var(--link) }
+#indicators .stat { --pulse: #994521 }
+#indicators li { margin-top: 1em; display: grid; column-gap: 1em; grid-template-columns: 62px 1fr; line-height: 1.4 }
+#indicators li span { color: var(--muted); grid-column: 2 }
+#indicators i { background: #d2ded7; height: 7px; margin-top: 7px; border-radius: 1px }
+#indicators .solid { background-color: var(--pulse) }
+#indicators .updating { background-image: linear-gradient(90deg, var(--pulse) 6px, transparent 6px 9px, var(--pulse) 9px 14px, transparent 14px 17px, var(--pulse) 17px) }
+#indicators .blink { background-image: repeating-linear-gradient(90deg, var(--pulse) 0 8px, transparent 8px 16px) }
+#indicators :is(.single, .double, .four) {
+  background-image: repeating-linear-gradient(90deg, var(--pulse) 0 5px, transparent 5px 10px);
+  background-repeat: no-repeat;
+}
+#indicators .single { background-size: 10px 100% }
+#indicators .double { background-size: 20px 100% }
+#indicators .four { background-size: 40px 100% }
+#installer { padding: 28px; border: 1px solid #c1d4c9; border-radius: 7px; background: #edf3ee }
+#installer .eyebrow { margin-bottom: 8px }
+#installer label { display: flex; gap: 12px; margin-block: 22px; line-height: 1.45; cursor: pointer }
+#installer label[for] { margin-bottom: 6px; font-weight: 600 }
+#installer select {
+  width: 100%; color: var(--ink); background: white; font: inherit; font-size: 16px;
+  padding: 10px; border: 1px solid #91a69b; border-radius: 4px;
+}
+#revision-note { color: var(--muted); font-size: 14px; line-height: 1.4 }
+#installer input { margin: 2px 0 0; width: 19px; height: 19px; flex-shrink: 0 }
+#installer progress { margin-top: 14px; width: 100% }
+input, progress { accent-color: var(--link) }
+button {
+  background: var(--link); color: white; border: 0; line-height: 1.45;
+  font-family: inherit; font-size: 16px; font-weight: 600; cursor: pointer;
+  padding: 14px 20px; border-radius: 5px;
+}
+#installer button { width: 100% }
+button:enabled:hover { background: #0c4038 }
+button:disabled { background: #d3dfd8; color: #4a5e55; cursor: default }
+#installer [role=status] { font-size: 14px; line-height: 1.5 }
+#rs485 { padding: 24px; border: 1px solid #c1d4c9; border-radius: 7px; background: #edf3ee }
+#rs485 label { display: block; margin-top: 16px; font-weight: 600 }
+#rs485 #address {
+  width: 100%; padding: 10px 12px; margin-top: 5px;
+  font: 17px/1.5 var(--mono); border: 1px solid #91a69b; border-radius: 4px;
+}
+#rs485 button { width: 100%; margin-top: 15px }
+#rs485 #read-address:enabled { color: var(--link); background: white; border: 1px solid #91a69b }
+#rs485 #read-address:enabled:hover { background: #dcebe1 }
+#rs485 [data-error] { color: #983b2d }
+.usb-links { display: grid; gap: 10px; border-top: 1px solid var(--line); padding-top: 16px; margin-top: 16px; font-size: 14px }
+#installer details { margin-top: 14px; font-size: 14px }
+#installer summary { color: var(--link); cursor: pointer }
+#calibration { background: #edf3ee; border: 1px solid #c1d4c9; border-radius: 7px; padding: 24px }
+#calibration .cal-controls { display: flex; gap: 8px; flex-wrap: wrap }
+#calibration button { flex: 1; padding: 11px 8px; font-size: 15px; white-space: nowrap }
+#calibration :is(#save, #restore) { width: 100%; margin-top: 12px }
+#calibration :is(#read, #restore):enabled {
+  color: var(--link); background: transparent; box-shadow: inset 0 0 0 1px #91aca2;
+}
+#calibration :is(#read, #restore):enabled:hover { background: #dcebe1 }
+#calibration p { font-size: 14px; line-height: 1.45 }
+#calibration [data-error] { color: #983b2d }
+#calibration dl { display: grid; grid-template-columns: 1fr auto; gap: 9px; border-top: 1px solid var(--line); padding-block: 16px }
+#calibration dd { margin: 0; text-align: right; font: 600 15px/1.6 var(--mono) }
+#calibration summary { color: var(--link); cursor: pointer; font-weight: 600 }
+#adc-details { margin: -4px 0 16px }
+#adc-details dl { margin: 8px 0 0; border-top: 0; gap: 5px; font-size: 14px; padding-top: 0 }
+#adc-details dd { font-size: 14px }
+#calibration #copy-readings {
+  color: var(--link); background: transparent; padding: 8px 0; font-size: 14px; text-decoration: underline;
+}
+#preview:empty { display: none }
+#calibration:has(details[open]) { position: static }
+#calibration label { font-weight: 600 }
+#calibration input[type=text] { width: 100%; padding: 9px 12px; margin-top: 6px; border: 1px solid #91a69b; border-radius: 4px; font: 17px/1.5 var(--mono) }
+#override-options { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line) }
+#override-options summary, #guard-title { color: #8d371b }
+#override-options label { display: block; margin-top: 14px; font-size: 14px }
+#override-options .confirm-override { display: flex; align-items: flex-start; gap: 10px; font-weight: 400; line-height: 1.5 }
+#confirm-override { margin: 2px 0; width: 18px; height: 18px; flex-shrink: 0 }
+#override-hint:empty { display: none }
+#override-hint { color: #983b2d }
+#calibration :is(#override, #protect) { width: 100%; margin-top: 14px; white-space: normal }
+#override:enabled { background: #913917 }
+#override:enabled:hover { background: #702909 }
+#guard-warning { background: #fff3e5; border-left: 3px solid #ad5421; padding: 14px; margin-top: 14px }
+.admonition {
+  padding: 15px 20px; margin: 20px 0; border-left: 3px solid #c2852c;
+  background: #faf2df; font-size: 16px;
+}
+.admonition .admonition-title { display: none }
+.admonition p + p { margin-top: 0 }
+.highlight-yaml {
+  position: relative; margin-block: 18px; margin-left: -1.75em;
+  padding: 18px; background: #e8eee9; border-radius: 5px;
+}
+pre { white-space: pre-wrap; word-break: break-all; line-height: 1.6; tab-size: 2; font-size: 14px }
+.highlight-yaml button { position: absolute; right: 12px; top: 10px; padding: 8px 12px; font-size: 13px }
+.console .spread { display: block; padding-block: clamp(32px, 4vw, 60px) }
+.console article h1 + p { max-width: 64ch; margin-top: 14px }
+.terminal { margin: 28px 0 18px; border-radius: 7px; color: #e1f3eb; background: #163a37 }
+.terminal-bar { display: flex; align-items: center; gap: 10px; padding: 13px 20px }
+#connection { color: inherit; margin-right: auto; font-size: 16px; display: flex; align-items: center; gap: 12px }
+#connection::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: #92aaa3 }
+#connection[data-state=live]::before { background: #8de1af }
+#connection[data-state=warning]::before { background: #f3bd76 }
+.terminal button {
+  color: inherit; font-size: 14px; padding: 8px 15px; border: 1px solid #809f94;
+  background: transparent; flex-shrink: 0;
+}
+.terminal button:enabled:hover { background: #30534c }
+.terminal button:disabled { border-color: #53766d; color: #a9beb5 }
+.terminal #connect:enabled { color: #14332f; background: #b6e6cd; border-color: transparent }
+.terminal #connect:enabled:hover { background: #d6f5dc }
+#output {
+  height: clamp(230px, 40vh, 550px); padding: 20px; overflow: auto; color-scheme: dark;
+  word-break: normal; overflow-wrap: anywhere; background: #0e2927;
+}
+#output:empty::before { content: attr(data-hint); color: #a9beb5 }
+.settings { font: 13px var(--mono); color: #c2ded2; margin-left: auto }
+.terminal #save { margin-left: 10px }
+.log-note { max-width: 85ch; font-size: 15px; color: var(--muted) }
+#trimmed { color: #84520d }
+.next { grid-column: 1; margin-top: 32px; border-top: 1px solid var(--line); padding-top: 20px; font-weight: 600; text-decoration: none }
+.next:hover { text-decoration: underline }
+.next span { margin-left: 5px }
+footer { border-top: 1px solid var(--line); padding-block: 25px 35px; flex-wrap: wrap; gap: 10px 22px; font-size: 13px; color: var(--muted) }
+footer span + span { margin-right: auto }
+@media (max-width: 970px) {
+  .wrap { width: 91% }
+  .spread { column-gap: 38px }
+  .spread { grid-template-columns: minmax(0, 1fr) 285px }
+}
+@media (max-width: 790px) {
+  :root { font-size: 16px }
+  .wrap { width: min(88%, 600px) }
+  .bar { flex-direction: column; align-items: start }
+  .brand { margin-block: 16px 3px; font-size: 19px }
+  .brand img { width: 30px; height: 26px }
+  nav { width: 100%; gap: 0; justify-content: space-between }
+  nav a { min-height: 50px; font-size: 14px }
+  .spread { display: flex; flex-direction: column; align-items: stretch; padding-block: 38px }
+  h1 { font-size: clamp(36px, 8vw, 44px) }
+  article h1 + p { margin-top: 16px }
+  .sticky { position: static }
+  .side { margin-top: 34px }
+  :is(.install, .calibrate, .ota-test, .rs485) article,
+  :is(.install, .calibrate, .ota-test, .rs485) article > section { display: contents }
+  .rs485 #connect-a-controller { order: 1 }
+  .install #after-installation, .install .next, .ota-test :is(#home-assistant, #verify),
+  .calibrate :is(#save-the-reading, #check-an-unexpected-reading, #voltage-check-override) { order: 1 }
+  .highlight-yaml { padding: 16px }
+  pre { font-size: 12px }
+  .highlight-yaml button { font-size: 12px }
+  .terminal-bar { gap: 7px; padding: 12px }
+  .terminal button { padding: 9px 12px }
+  #connection { font-size: 14px; gap: 8px }
+  #output { padding: 14px; height: 38vh; min-height: 200px; font-size: 13px }
+  .settings { display: none }
+  .terminal #save { margin-left: auto }
+}
+@media (max-width: 420px) {
+  nav a span { display: none }
+}
+@media (max-width: 360px) {
+  nav a { font-size: 13px }
+}
+@media (max-height: 640px) {
+  .sticky { position: static }
+}
+@media (min-width: 791px) and (max-height: 520px) {
+  nav a { min-height: 54px }
+  .spread { padding-block: 22px }
+  .console .spread { padding-block: 18px }
+  .console article h1 + p { margin-top: 8px; max-width: none; font-size: 16px; line-height: 1.4 }
+  .terminal { margin-block: 16px }
+  .terminal-bar { padding: 8px 15px }
+  #output { height: 32vh; padding: 12px 15px }
+}
+@media print {
+  nav, button, #installer, .next, .skip { display: none }
+  .spread { display: block }
+  .sticky { position: static }
+  .side { break-inside: avoid; margin-top: 20px }
+}

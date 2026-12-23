@@ -1,0 +1,13 @@
+build/
+build_*/
+managed_components/
+sdkconfig
+sdkconfig.old
+.ota-keys/
+
+# Earlier binaries, bench records and per-device backups stay local.
+/dist/
+/test-results/
+/BRINGUP.md
+/FIRMWARE_REVIEW.md
+/REPORT_*.md

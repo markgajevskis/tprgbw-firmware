@@ -1,0 +1,6 @@
+zha:
+  zigpy_config:
+    ota:
+      extra_providers:
+        - type: zigpy_remote
+          url: https://markgajevskis.github.io/tprgbw-firmware/ota/index.json

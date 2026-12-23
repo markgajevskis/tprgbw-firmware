@@ -1,0 +1,41 @@
+<aside class="side sticky" id="installer" data-version="{{ firmware }}" data-counter="{{ number }}"
+       data-manifest="{{ pathto('usb/' ~ number ~ '/manifest.json', 1) }}" data-hash="{{ manifest_hash }}">
+  <div class="eyebrow">{{ 'USB test installer' if pagename == 'ota-test' else 'USB installer' }}</div>
+  <h2>{{ firmware }}</h2>
+  {% if pagename == 'ota-test' %}
+  <p>This installs the previous signed build. Use one test lamp.</p>
+  {% else %}
+  <p>Test one lamp before updating the rest.</p>
+  {% endif %}
+  <label for="board-revision">Board revision</label>
+  <select id="board-revision" required disabled autocomplete="off" aria-describedby="revision-note">
+    <option value="" selected disabled>Choose a revision</option>
+    <option value="v0.3">v0.3 (latest)</option>
+    <option value="v0.2">v0.2</option>
+    <option value="keep">Keep existing / unsure</option>
+  </select>
+  <p id="revision-note">Match the marking on the board. If unsure, keep the existing value.</p>
+  <label><input type="checkbox" disabled autocomplete="off">
+    <span>I want to install {{ firmware }} on my TPRGBW board.</span>
+  </label>
+  <button type="button" disabled>Install via USB</button>
+  <progress max="1" value="0" aria-label="Installation progress" hidden></progress>
+  <p role="status">JavaScript is required for USB installation.</p>
+  <details>
+    <summary>What gets replaced?</summary>
+    <p>The installer writes the bootloader, partition table and factory firmware.
+       It resets boot selection and preserves pairing and power settings.
+       Choosing v0.2 or v0.3 also records the board revision. “Keep existing”
+       leaves unmarked boards unknown.</p>
+  </details>
+  <div class="usb-links">
+    <a href="{{ pathto('console') }}">Open serial console →</a>
+    {% if pagename == 'ota-test' %}
+    <a href="{{ pathto('install') }}">Return to the latest USB installer</a>
+    {% else %}
+    <a href="{{ pathto('rs485') }}">Set up RS-485 →</a>
+    <a href="{{ pathto('tprgbw-' ~ firmware ~ '.zip', 1) }}" download>Download the manual install kit (.zip)</a>
+    {% if test_usb %}<a href="{{ pathto('ota-test.html', 1) }}">Test a ZHA update →</a>{% endif %}
+    {% endif %}
+  </div>
+</aside>

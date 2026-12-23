@@ -1,0 +1,1 @@
+Firmware 0.1.0 adds wired Modbus RTU control alongside Zigbee. Assign a unique address over USB to enable RS-485. Existing lamps keep their pairing and power settings.

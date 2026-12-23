@@ -1,0 +1,119 @@
+<aside class="parts" aria-labelledby="parts-title">
+  <div class="parts-head"><h2 id="parts-title">Find these on the board</h2><span>v0.2 and v0.3</span></div>
+  <div class="components">
+    <div class="component">
+      <svg viewBox="0 0 240 180" aria-hidden="true">
+        <defs>
+          <linearGradient id="j3-shell" gradientUnits="userSpaceOnUse" x1=".588" y1=".361" x2="4.93" y2="5.68">
+            <stop offset="0" stop-color="#f7faf8"/>
+            <stop offset=".055" stop-color="#d5dfda"/>
+            <stop offset=".58" stop-color="#d5dfda"/>
+            <stop offset=".66" stop-color="#f2f6f3"/>
+            <stop offset="1" stop-color="#718a83"/>
+          </linearGradient>
+          <linearGradient id="j3-mouth" x2="0" y2="1">
+            <stop offset="0" stop-color="#0d211f"/>
+            <stop offset="1" stop-color="#48645e"/>
+          </linearGradient>
+          <clipPath id="j3-clip"><rect x=".3" y=".3" width="8.4" height="2.6" rx="1.3"/></clipPath>
+        </defs>
+        <g transform="matrix(12 6 0 14.7 22 54)">
+          <path fill="url(#j3-shell)" d="M.588.361 7.888-5.598A1.6 1.6 0 0 1 8.9-5.959H14.7A1.6 1.6 0 0 1 15.712-3.12L8.412 2.839Z"/>
+          <path class="fine" fill="none" d="M7.288-5.108A1.6 1.6 0 0 1 8.3-5.469H14.1A1.6 1.6 0 0 1 15.112-2.63"/>
+          <path class="fine" fill="#b7c7c0" transform="matrix(1 0 1 -.8163 0 0)" d="M2.4 4.8V2.2h1.3v2.6M5.3 4.8V2.2h1.3v2.6"/>
+          {% for offset in ['0 0', '4 -3.265'] %}
+          <g transform="translate({{ offset }})">
+            <path fill="#e6ede9" d="M9.9 1.62V3.12H10.2V1.38Z"/>
+            <path fill="#9aada6" d="M10.2.62 11.3-.278V2.222L10.2 3.12Z"/>
+          </g>
+          {% endfor %}
+          <rect width="9" height="3.2" rx="1.6" fill="#f1f5f2"/>
+          <g clip-path="url(#j3-clip)">
+            <rect x=".3" y=".3" width="8.4" height="2.6" fill="url(#j3-mouth)" stroke="none"/>
+            <path fill="#3b5650" d="M1.555.923 2.4.233H9.1L8.245.923Z"/>
+            <path class="pins" fill="none" d="M2.2.86l.6-.49m-.1.49l.6-.49m-.1.49l.6-.49m-.1.49l.6-.49m-.1.49l.6-.49m-.1.49l.6-.49m-.1.49l.6-.49m-.1.49l.6-.49m-.1.49l.6-.49m-.1.49l.6-.49m-.1.49l.6-.49m-.1.49l.6-.49"/>
+            <rect x="1.555" y=".923" width="6.69" height=".7" rx=".12" fill="#6f8982"/>
+          </g>
+          <rect x=".3" y=".3" width="8.4" height="2.6" rx="1.3" fill="none"/>
+        </g>
+      </svg>
+      <div><h3>J3</h3><p>Connect a USB-C data cable to install firmware or read the lamp log.</p></div>
+    </div>
+    <div class="component">
+      <svg viewBox="0 0 240 180" aria-hidden="true">
+        <defs>
+          <linearGradient id="pair-cap">
+            <stop offset="0" stop-color="#405d56"/>
+            <stop offset=".24" stop-color="#78948c"/>
+            <stop offset=".5" stop-color="#38534d"/>
+            <stop offset="1" stop-color="#172b29"/>
+          </linearGradient>
+        </defs>
+        <path fill="#edf2ef" d="M21.3 95.26l9.8-4.9 16.8 8.4-9.8 4.9Z"/>
+        <path fill="#b9c8c2" d="M21.3 95.26v4.29l16.8 8.4v-4.29Z"/>
+        <g transform="matrix(14 7 0 17.15 36 61.1)">
+          <rect width="6" height="3.2" fill="#3b5650"/>
+          <path class="fine" d="M0 2.4h6"/>
+          <rect width="6" height=".35" fill="#cbd7d1"/>
+          <rect x="2.1" y=".35" width="1.8" height=".95" fill="#cbd7d1"/>
+        </g>
+        <g transform="matrix(14 -7 0 17.15 120 103.1)">
+          <rect width="6" height="3.2" fill="#233b37"/>
+          <path class="fine" d="M0 2.4h6"/>
+          <rect width="6" height=".35" fill="#93a69f"/>
+          <rect x="2.1" y=".35" width="1.8" height=".95" fill="#93a69f"/>
+        </g>
+        <g transform="matrix(14 7 -14 7 120 19.1)">
+          <rect width="6" height="6" fill="#e5ece8"/>
+          <g fill="#a9bab3">
+            <circle cx="5.05" cy=".95" r=".42"/>
+            <circle cx=".95" cy="5.05" r=".42"/>
+            <circle cx="5.05" cy="5.05" r=".42"/>
+          </g>
+          <circle cx="3" cy="3" r="2.02" fill="#82978f"/>
+        </g>
+        <path fill="url(#pair-cap)" d="M85.35 33.7V61.1A34.65 17.32 0 0 0 154.65 61.1V33.7Z"/>
+        <ellipse cx="120" cy="33.7" rx="34.65" ry="17.32" fill="#6d8981"/>
+        <ellipse class="fine" cx="120" cy="33.7" rx="30" ry="15" fill="#54716a"/>
+        <g transform="translate(185.1 125.45)">
+          <g id="pair-lead">
+            <path fill="#edf2ef" d="M0-17.15l7 3.5 9.8-4.9-7-3.5Z"/>
+            <path fill="#93a69f" d="M7-13.65v12.86l9.8-4.9v-12.86Z"/>
+            <path fill="#edf2ef" d="M7-.79l16.8 8.4 9.8-4.9-16.8-8.4Z"/>
+            <path fill="#93a69f" d="M23.8 7.61v4.29l9.8-4.9v-4.29Z"/>
+            <path fill="#c4d1cb" d="M0-17.15l7 3.5v12.86l16.8 8.4v4.29L3.5 1.75v-12.86L0-12.86Z"/>
+          </g>
+        </g>
+        <use href="#pair-lead" transform="translate(129.1 153.45)"/>
+      </svg>
+      <div><h3>PAIR</h3><p>Tap once to join. Holding for five seconds clears the saved network.</p></div>
+    </div>
+    <div class="component">
+      <svg viewBox="0 0 240 180" aria-hidden="true">
+        <g transform="translate(58 97)" color="#148367">
+          <g id="led-chip">
+            <path fill="#fff" d="M0-15.7l64 32-40 20-64-32Z"/>
+            <path fill="#e3e9e2" d="M-40 4.3l64 32v15.7l-64-32Z"/>
+            <path fill="#edf2ef" d="M0-15.7l12.8 6.4-40 20-12.8-6.4ZM51.2 9.9l12.8 6.4-40 20-12.8-6.4Z"/>
+            <path fill="#bdcbc5" d="M-40 4.3l12.8 6.4v15.7l-12.8-6.4ZM11.2 29.9l12.8 6.4v15.7l-12.8-6.4Z"/>
+            <path fill="#93a69f" d="M24 36.3l40-20v15.7l-40 20Z"/>
+            <path fill="#405a54" d="M50.4 23.1A9.05 4.53 0 0 0 37.6 29.5v15.7l12.8-6.4Z"/>
+            <path fill="#fff" d="M-27.2 10.7L11.2 29.9l40-20L46.4-18 17.6-32.4l-40 20Z"/>
+            <g fill="currentColor">
+              <path fill-opacity=".72" d="M-27.2 10.7L11.2 29.9 6.4 2-22.4-12.4Z"/>
+              <path d="M11.2 29.9l40-20L46.4-18l-40 20Z"/>
+              <path fill-opacity=".48" d="M-22.4-12.4L6.4 2l40-20L17.6-32.4Z"/>
+            </g>
+            <ellipse cx="12" cy="-15.2" rx="18" ry="9" fill="#fff" fill-opacity=".5" stroke="none"/>
+            <path class="fine" fill="#fff" d="M12-20.7l11 5.5-11 5.5-11-5.5Z"/>
+          </g>
+        </g>
+        <use href="#led-chip" transform="translate(157 63)" color="#ca513a"/>
+      </svg>
+      <div>
+        <h3><span class="conn-label">CONN</span> / <span class="stat-label">STAT</span></h3>
+        <p>Green for connection, red for power. <a href="{{ pathto('help') }}#indicators">Read the light patterns</a></p>
+      </div>
+    </div>
+  </div>
+</aside>

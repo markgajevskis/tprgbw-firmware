@@ -1,0 +1,11 @@
+project = "TPRGBW"
+language = "en"
+templates_path = ["_templates"]
+html_static_path = ["_static"]
+html_theme = "basic"
+html_use_index = False
+html_copy_source = False
+html_show_sourcelink = False
+html_permalinks = False
+html_title = "TPRGBW lamp guide"
+highlight_language = "none"

@@ -1,0 +1,18 @@
+<section class="terminal" aria-label="USB serial monitor">
+  <div class="terminal-bar">
+    <p id="connection" role="status">Enable JavaScript to read the lamp log.</p>
+    <button id="connect" type="button" disabled>Connect</button>
+  </div>
+  <pre id="output" role="region" aria-label="Lamp log" tabindex="0"></pre>
+  <div class="terminal-bar">
+    <button id="pause" type="button" disabled>Pause</button>
+    <button id="clear" type="button" disabled>Clear</button>
+    <span class="settings">115200 baud · Read only</span>
+    <button id="save" type="button" disabled>Save log</button>
+  </div>
+</section>
+<p class="log-note" id="trimmed" hidden>The log is full. New messages replace the oldest ones.</p>
+<p class="log-note">The console shows new messages only. <strong>Pause</strong> freezes the view while recording continues.
+  Logs stay in this tab. Save a copy before reconnecting or leaving the page.</p>
+<p class="log-note"><a href="{{ pathto('help') }}#the-usb-port-is-missing">Can’t find the USB port?</a></p>
+<p class="log-note"><a href="{{ pathto('calibrate') }}">Calibrate rail voltage →</a></p>
