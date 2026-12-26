@@ -31,7 +31,7 @@ def provider_url():
 def bundle_usb_tools(site):
     static = site / "_static"
     static.mkdir(parents=True, exist_ok=True)
-    scripts = ("install", "console", "calibrate", "rs485")
+    scripts = ("install", "console", "calibrate", "load", "rs485")
     subprocess.run(["node_modules/.bin/esbuild", *(f"{name}.js" for name in scripts),
                     "--bundle", "--minify", "--target=chrome100", f"--outdir={static}"],
                    cwd=INSTALLER, check=True)

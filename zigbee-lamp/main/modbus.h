@@ -1,5 +1,6 @@
 #pragma once
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -19,6 +20,9 @@ typedef struct {
     uint16_t rgbw[4];
     uint32_t next_baud;
 } modbus_write_t;
+
+/* Check the RTU envelope independently of the destination address. */
+bool modbus_valid_frame(const uint8_t *frame, size_t size);
 
 /* A broadcast can produce a write with zero response bytes. Apply next_baud
  * only after the last stop bit of a unicast response. */

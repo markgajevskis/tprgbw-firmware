@@ -63,6 +63,25 @@ int main(void)
     assert(power_pwm_budget(0,0,true) == 0);
     assert(power_pwm_budget(30000,0,true) == UINT32_MAX);
     const uint32_t rgbw[4] = {9600,10200,9100,19000};
+    const uint32_t bound = power_full_load_mw(2800, 2000, 19000);
+    assert(bound == 31600);
+    assert(power_full_load_mw(1750, 2000, 19000) == 19000);
+    assert(power_full_load_mw(2999, 2000, 19000) == 33988);
+    assert(!power_full_load_mw(0, 2000, 19000));
+    assert(!power_full_load_mw(280, 2000, 19000));
+    assert(!power_full_load_mw(1749, 2000, 19000));
+    assert(!power_full_load_mw(3000, 2000, 19000));
+    assert(!power_full_load_mw(UINT32_MAX, 2000, 19000));
+    for (unsigned ma=250; ma<=5000; ++ma) {
+        uint16_t test[4] = {4095,4095,4095,4095};
+        uint32_t budget = power_led_budget(ma * 12, 34000, 2000, 100);
+        uint32_t applied = power_limit_pwm(test, rgbw, bound, budget);
+        assert(applied + 2000 <= ma * 12 && applied <= 34000);
+        for (int j=0; j<4; ++j)
+            assert(test[j] == (ma >= 2800 ? 4095 : 4095 * budget / bound));
+    }
+    uint16_t white_only[4] = {0,0,0,4095};
+    assert(power_limit_pwm(white_only, rgbw, bound, 22000) == 19000 && white_only[3] == 4095);
     uint16_t uncapped[4] = {4095,4095,4095,4095};
     assert(power_limit_pwm(uncapped,rgbw,0,power_pwm_budget(20000,16000,true)) == 47900);
     for (int j=0;j<4;++j) assert(uncapped[j] == 4095);

@@ -105,16 +105,35 @@ button {
 button:enabled:hover { background: #0c4038 }
 button:disabled { background: #d3dfd8; color: #4a5e55; cursor: default }
 #installer [role=status] { font-size: 14px; line-height: 1.5 }
-#rs485 { padding: 24px; border: 1px solid #c1d4c9; border-radius: 7px; background: #edf3ee }
-#rs485 label { display: block; margin-top: 16px; font-weight: 600 }
-#rs485 #address {
+:is(#rs485, #load) { padding: 24px; border: 1px solid #c1d4c9; border-radius: 7px; background: #edf3ee }
+:is(#rs485, #load) label { display: block; margin-top: 16px; font-weight: 600 }
+:is(#rs485, #load) input[type=text] {
   width: 100%; padding: 10px 12px; margin-top: 5px;
   font: 17px/1.5 var(--mono); border: 1px solid #91a69b; border-radius: 4px;
 }
-#rs485 button { width: 100%; margin-top: 15px }
-#rs485 #read-address:enabled { color: var(--link); background: white; border: 1px solid #91a69b }
-#rs485 #read-address:enabled:hover { background: #dcebe1 }
-#rs485 [data-error] { color: #983b2d }
+:is(#rs485, #load) button { width: 100%; margin-top: 15px }
+:is(#read-address, #load .secondary):enabled { color: var(--link); background: white; border: 1px solid #91a69b }
+:is(#read-address, #load .secondary):enabled:hover { background: #dcebe1 }
+:is(#rs485, #load) [data-error] { color: #983b2d }
+#rs485 dl { display: grid; grid-template-columns: 1fr auto; gap: .35em; margin-bottom: 12px; align-items: baseline }
+#rs485 dd { margin: 0; font-size: 15px; font-variant-numeric: tabular-nums; text-align: right }
+#rs485 summary { color: var(--link); cursor: pointer; font-weight: 600 }
+#rs485 [role=status], #bus-details p { font-size: 14px }
+#bus-state { color: var(--link) }
+#load .check { font-weight: 400; line-height: 1.45 }
+#load [type=checkbox] { width: 17px; height: 17px; vertical-align: middle; margin: 0 4px 2px 0 }
+#load :is(#stop-load, #disable-limit):enabled { background: #913917 }
+#load :is(#stop-load, #disable-limit):enabled:hover { background: #702909 }
+#load #aux-limit { color: var(--link) }
+#load #aux-limit[data-warning] { color: #913917 }
+#load #limit-note { font-size: 14px }
+#load #load-lab { margin-top: 18px; border-top: 1px solid #c1d4c9 }
+#load #load-record:not([hidden]) { display: grid; grid-template-columns: 1fr auto; gap: .35em; margin-bottom: 0; align-items: baseline }
+#load #load-record dd { margin: 0; font-size: 15px; font-variant-numeric: tabular-nums }
+#load progress { width: 100%; margin-top: 20px; accent-color: var(--link) }
+#load :is(#aux-help, #amps-help) { color: var(--muted); font-size: 14px; margin-top: .3em }
+#load #load-preview { font-weight: 600 }
+#load #load-timer { font: 600 17px var(--mono) }
 .usb-links { display: grid; gap: 10px; border-top: 1px solid var(--line); padding-top: 16px; margin-top: 16px; font-size: 14px }
 #installer details { margin-top: 14px; font-size: 14px }
 #installer summary { color: var(--link); cursor: pointer }
@@ -166,7 +185,23 @@ pre { white-space: pre-wrap; word-break: break-all; line-height: 1.6; tab-size: 
 .highlight-yaml button { position: absolute; right: 12px; top: 10px; padding: 8px 12px; font-size: 13px }
 .console .spread { display: block; padding-block: clamp(32px, 4vw, 60px) }
 .console article h1 + p { max-width: 64ch; margin-top: 14px }
-.terminal { margin: 28px 0 18px; border-radius: 7px; color: #e1f3eb; background: #163a37 }
+#power {
+  margin-top: 20px; padding: 11px 18px; border-block: 1px solid var(--line);
+  background: #edf3ee; font-size: 15px; font-variant-numeric: tabular-nums;
+}
+#power summary { cursor: pointer; color: var(--link); font-weight: 650 }
+#power-state { margin-left: .8em; color: var(--muted); font-weight: 400 }
+#power-state[data-warning], #power #power-note { color: #913917 }
+#power dl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 14px 0 }
+#power dt, #power p { color: var(--muted); font-size: 14px }
+#power dd { font-weight: 600 }
+#power table { width: 100%; text-align: right; border-collapse: collapse }
+#power th, #power td { border-top: 1px solid var(--line); padding-block: 5px }
+#power th:first-child { text-align: left }
+#power td { width: 19% }
+#power p { margin: 8px 0 0 }
+#power-note:empty { display: none }
+.terminal { margin: 14px 0 18px; border-radius: 7px; color: #e1f3eb; background: #163a37 }
 .terminal-bar { display: flex; align-items: center; gap: 10px; padding: 13px 20px }
 #connection { color: inherit; margin-right: auto; font-size: 16px; display: flex; align-items: center; gap: 12px }
 #connection::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: #92aaa3 }
@@ -212,9 +247,9 @@ footer span + span { margin-right: auto }
   article h1 + p { margin-top: 16px }
   .sticky { position: static }
   .side { margin-top: 34px }
-  :is(.install, .calibrate, .ota-test, .rs485) article,
-  :is(.install, .calibrate, .ota-test, .rs485) article > section { display: contents }
-  .rs485 #connect-a-controller { order: 1 }
+  :is(.install, .calibrate, .ota-test, .rs485, .load) article,
+  :is(.install, .calibrate, .ota-test, .rs485, .load) article > section { display: contents }
+  .load #after-setup, .rs485 :is(#connect-a-controller, #check-a-missing-lamp) { order: 1 }
   .install #after-installation, .install .next, .ota-test :is(#home-assistant, #verify),
   .calibrate :is(#save-the-reading, #check-an-unexpected-reading, #voltage-check-override) { order: 1 }
   .highlight-yaml { padding: 16px }
@@ -226,6 +261,12 @@ footer span + span { margin-right: auto }
   #output { padding: 14px; height: 38vh; min-height: 200px; font-size: 13px }
   .settings { display: none }
   .terminal #save { margin-left: auto }
+}
+@media (max-width: 580px) {
+  #power { padding-inline: 10px }
+  #power-state { display: block; margin-left: 0 }
+  #power dl { grid-template-columns: repeat(2, 1fr) }
+  #power table { font-size: clamp(12px, 3.5vw, 15px) }
 }
 @media (max-width: 420px) {
   nav a span { display: none }

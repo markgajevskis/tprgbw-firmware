@@ -8,8 +8,9 @@ it has joined a Zigbee network.
 
 1. Leave the bus disconnected. Connect J3 to a computer with a USB data
    cable and open **Set up RS-485** in the [local guide](../RELEASING.md#local-preview).
-2. Choose a unique address from 1 to 247. The original TPRGB controller
-   uses 1 to 31. Save the address and remove all power, including USB.
+2. Choose a unique address from 1 to 247. TPRGBW Panel scans 1 to 61.
+   The original TPRGB controller uses 1 to 31. Save the address and remove
+   all power, including USB.
 3. Connect the controller to J4 and restore power. Select Modbus RTU,
    **19200 baud, 8N1**. Read one holding register at `0x0100`.
    A TPRGBW lamp returns `0x5450`.
@@ -31,6 +32,41 @@ to read the saved address or `TPRGBW-RS485 SET 7` to store address 7.
 The reply ends with `TPRGBW-RS485 SAVED 7`. A saved value of 0 disables
 the interface. The old address remains active until the next power cycle.
 A missing or invalid setting leaves RS-485 disabled at startup.
+
+## Diagnostics
+
+From 0.1.4, **Read lamp** shows the saved and active addresses, the driver
+state and the current baud rate. **Running** means the receiver started.
+To confirm traffic, read the counters twice while the controller polls this
+address. Each snapshot covers the current boot.
+
+| Counter | Meaning |
+| --- | --- |
+| Valid requests | Unicast requests for this lamp that call for a reply, including Modbus exceptions |
+| Replies sent | Replies that finished transmitting. Broadcasts never count toward either total. |
+| Receive errors | Bad lengths or CRCs, UART line errors, oversized frames and lost data |
+| Receiver resets | Input discarded to restore frame boundaries after a queue, buffer or read failure |
+| Start attempts | Up to three attempts, with a 250 ms delay between failures |
+
+If a later request is already buffered, the lamp skips the late unicast
+and its reply. A lost receive notification or overflow clears both the
+UART input and the event queue. The receiver waits for a frame gap before
+processing new commands. The saved address and current baud rate stay intact.
+
+The guide sends `TPRGBW-RS485 12345678 GET!` or `TPRGBW-RS485 12345678 SET 4!`
+with a fresh eight-digit ID and newline termination. The final `!` keeps
+an incomplete address from becoming a command. The reply echoes the ID,
+then `STATUS`, saved address (`-` on a read error), active address (0 when
+inactive), state, baud, requests, replies, receive errors, receiver resets
+and start attempts. An error reply carries `ERROR ADDRESS` or `ERROR STORAGE`.
+Read back after a failed save before assuming the old value is still stored.
+Earlier firmware supports only the original console commands.
+
+For an independent check, stop the panel before opening its adapter with
+another controller. Read two holding registers from zero-based `0x0105`.
+A lamp running at address 4 on the default bus returns `4, 192`. The
+identifier at `0x0100` is shared by all lamps. If a second device answers
+at 4 when the first is disconnected, check for duplicate addresses.
 
 ## Holding registers
 

@@ -99,6 +99,7 @@ class ReleaseTests(unittest.TestCase):
     def test_power_and_rollback_bypasses_rejected(self):
         for flag, value in (("TPRGBW_DISABLE_VOLTAGE_CHECK", True),
                             ("TPRGBW_DISABLE_LED_LIMITS", True),
+                            ("TPRGBW_LAB_CALIBRATION", False),
                             ("BOOTLOADER_APP_ROLLBACK_ENABLE", False)):
             with self.subTest(flag), tempfile.TemporaryDirectory() as tmp:
                 folder = Path(tmp)

@@ -68,7 +68,9 @@ the checks on and inspect the power connections.
 
 Four short **STAT** flashes every two seconds indicate the override
 while LED power is available. USB-C still needs a valid 9–12 V PD
-contract. The lamp continues to limit estimated LED power.
+contract. The lamp continues to limit estimated LED power. If the
+:doc:`AUX power limit <load>` was saved as **Off**, restoring voltage
+checks also restores that choice.
 
 **To undo it**, connect over USB and choose **Restore voltage checks**.
 Verify the confirmation before changing supplies or passing the lamp

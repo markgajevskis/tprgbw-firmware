@@ -1,6 +1,6 @@
 # Startup and recovery
 
-**TPRGBW v0.2 and v0.3 · Firmware 0.1.0**
+**TPRGBW v0.2 and v0.3 · Firmware 0.1.4**
 
 [Startup](#startup-sequence) · [Light output](#light-output) · [Zigbee](#zigbee-recovery) · [USB power](#usb-power-delivery) · [Updates](#zigbee-firmware-updates) · [Indicators](#indicators)
 
@@ -31,7 +31,7 @@ sequenceDiagram
         App->>Board: Leave both power budgets at zero
         App->>App: Reject a pending trial boot
     else NVS available
-        App->>Board: Load calibration, override and AUX rating
+        App->>Board: Load voltage settings, LED load, AUX rating and limit switch
         App->>PD: Start the STUSB4531 manager
         App->>ZB: Start router and register endpoints
         opt Saved address from 1 to 247
@@ -46,7 +46,9 @@ sequenceDiagram
 
 The [startup code](main/zigbee-lamp.c) leaves saved data intact if storage
 initialisation fails. A missing, zero or invalid RS-485 address keeps the
-transmitter disabled. [USB address changes](MODBUS.md#set-up-one-lamp)
+transmitter disabled. If the address read, direction pin, UART or receiver
+task fails, startup makes up to three attempts, 250 ms apart. USB settings
+start after these attempts. [USB address changes](MODBUS.md#set-up-one-lamp)
 take effect on the next boot.
 
 ## Light output
@@ -57,6 +59,16 @@ a wired white adjustment leaves the colour request unchanged. The
 attributes when the stack is ready. Both control paths share the
 [board's power checks](main/board.c).
 
+The [USB power test](README.md#per-lamp-led-load) temporarily takes
+control of PWM for eight seconds on 12 V AUX. It requires both lights
+off, voltage checks on and regular USB polls. It never resumes after
+a restart. During normal operation the saved AUX rating and full-load
+current set the available output. A 12 V / 3 A PD contract can deliver
+full output on a calibrated lamp. The voltage override suspends the
+measurement and forces the AUX limit on. When the saved AUX limit is
+off and voltage checks are active, normal AUX commands pass through
+at the requested duty. A switch to USB immediately restores PD budgeting.
+
 ```mermaid
 flowchart TD
     Z["Zigbee colour and white<br/>Endpoints 10 and 11"] --> R["Requested RGBW levels"]
@@ -66,7 +78,11 @@ flowchart TD
     V --> G{"Power stable for 200 ms<br/>and no hold?"}
     P --> G
     G -->|No| OFF["Zero budget"]
-    G -->|Yes| B["Calculate LED budget"]
+    G -->|Yes| C{"AUX limit off on AUX<br/>with voltage checks active?"}
+    C -->|No| B["Calculate LED budget"]
+    C -->|Yes| U["Pass requested duties<br/>for enabled channels"]
+    R --> U
+    U --> OUT
     R --> L["Limit all channels together"]
     OFF --> L
     B --> L

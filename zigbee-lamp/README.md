@@ -122,34 +122,38 @@ over these defaults.
 | --- | --- | --- |
 | DISABLE_VOLTAGE_CHECK | Off | Ignore divider readings for AUX and USB PD LEDs during debugging |
 | DISABLE_LED_LIMITS | Off | Bypass RGBW power scaling on both AUX and USB PD |
-| LED_CAP_MW | 30000 | Combined RGB + white LED cap, including on AUX |
-| COMBINED_FULL_MW | 0 | Optional verified combined full-duty bound; disabled for this calibration |
+| LED_CAP_MW | 30000 | Combined LED cap before calibration |
+| LAB_CALIBRATION | On | Timed full-duty test and measured power profile for the standard lamp |
+| COMBINED_FULL_MW | 0 | Optional fixed full-duty bound. Leave at zero for per-lamp USB calibration |
 | AUX_POWER_MW | 24000 | AUX PSU input rating (12 V / 2 A); board reserve is subtracted |
 | BOARD_RESERVE_MW | 2000 | Reserve for MCU, regulator and other board loads |
 | PD_UTILIZATION_PERCENT | 90 | Fraction of negotiated input power available before reserve |
 | RED_MW / GREEN_MW / BLUE_MW / WHITE_MW | 9600 / 10200 / 9100 / 19000 | Provisional full-duty power bounds including calibration headroom |
 | TEMP_OFFSET_CENTI_C | 0 | Temperature calibration offset in 0.01 °C |
 
-To select the **12 V AUX PSU** in the current firmware configuration, run
-`idf.py -C zigbee-lamp menuconfig`, open **TPRGBW power and temperature**, and
-set **AUX supply rated input power at 12 V (mW)**. Enter the PSU's continuous
-output rating: 12 V × rated amps × 1000. For example, 2 A is `24000` and 3 A
-is `36000`. Save, rebuild and flash for this build-time setting to take effect.
-The default 2 W board reserve and 30 W combined LED cap give these budgets:
+For a different 12 V adapter, use **Change AUX rating only** in the
+[USB power settings](../docs/load.rst). Turn both lights off first.
+The firmware uses the saved continuous current rating in preference to
+the older `lamp_settings/aux_power_mw` setting and the build default.
+A damaged record inhibits AUX output. If NVS fails to initialize,
+the board keeps PWM off and logs the error without erasing any data.
 
-| AUX PSU | AUX_POWER_MW | LED budget |
-| --- | ---: | ---: |
-| 12 V / 1 A | 12000 | 10 W |
-| 12 V / 2 A | 24000 | 22 W |
-| 12 V / 3 A | 36000 | 30 W (combined LED cap) |
+From 0.1.3, **AUX power limit** in the [USB power settings](../docs/load.rst)
+defaults to **On**. Only turn it off with a 12 V supply verified for the
+full load. Both lights must be off. The USB handler verifies a separate
+`lamp_settings/aux_limit_v1` entry. A missing or unreadable entry keeps
+limiting active. The switch survives restarts, calibration changes and
+updates. It bypasses the LED cap and adapter rating on AUX only. A zero
+budget, disabled channels, voltage checks, fault holds, maintenance
+shutdown and the USB PD budget still apply. The voltage override suspends
+the bypass until voltage checks resume.
 
-A larger AUX rating does not override LED_CAP_MW or change PD negotiation.
-A valid saved `lamp_settings/aux_power_mw` value takes priority over the build
-default. The firmware currently has no HA control that writes this value.
-An unreadable or out-of-range rating inhibits AUX output. If NVS itself fails
-to initialize, the board keeps PWM off and logs the error without erasing data.
+The console reports the switch as `aux_limit=ON`, `OFF` or `HELD` (Off saved
+with voltage checks disabled). The separate `LED cap` field reports the
+current output, with `BYPASSED` for unscaled AUX operation.
 
-To run uncapped, enable **Disable LED power limiting on AUX and USB PD**
+For a development build that bypasses both sources, enable
+**Disable LED power limiting on AUX and USB PD**
 in the same menu, save, rebuild and flash. Logs show `LED cap=BYPASSED`
 and the displayed budget is informational. The combined cap (even if set to
 zero), AUX wattage, reserve and PD utilization no longer scale PWM. Zero
@@ -176,17 +180,58 @@ current also changes with voltage and temperature. Verify at a stable 12 V
 for final calibration; adjust per-channel ratings when changing strips.
 The weighted per-channel total controls the power cap.
 
-The former 30 W combined full-duty bound is **disabled**. New individual
-measurements contradict it, and the 12 V/2 A AUX PSU sagged to about 11 V
-when channels were combined. A reading taken during voltage sag or capping
-cannot establish full-output power at 12 V. The optional combined-bound
-algorithm remains available for a separately verified strip set; zero means
-use only the individual ratings. Zero for a channel rating disables it.
-
-With these ratings, RGB neutral white alone estimates about 28.9 W and
+With the default ratings, RGB neutral white alone estimates about 28.9 W and
 white alone 19 W. RGB plus white estimates about 47.9 W. All-four-full therefore
 must be scaled even with a 12 V/3 A PD contract. Common scaling preserves hue
-and RGB:white proportions; HA continues to display requested brightness.
+and RGB:white proportions. HA continues to display requested brightness.
+
+### Per-lamp LED load
+
+In the serial console, expand **LED power** to compare the requested and
+applied PWM values. The maximum is 4095. A 100% setting in Home Assistant
+can still produce lower duties. The console reads the existing log stream.
+
+The [USB power tool](../docs/load.rst) introduced in 0.1.2 drives the original RGBW
+assembly at full duty for eight seconds. Supply AUX from a regulated
+12 V lab supply with a 3 A current limit. The lamp checks the rail and
+PWM. Only the operator can verify constant voltage operation and read
+the total input current.
+
+The board requires 200 ms of stable AUX at 11.7–12.3 V. Maintenance,
+updates, Identify, a voltage override and active light requests block
+the test. A bad sample, a changed source, a light command, a failed
+PWM readback or a 1.2 s gap in USB polls ends the test. The timer never
+extends. The test leaves the Zigbee and Modbus light states untouched.
+
+Enter the highest steady input reading and the everyday adapter rating
+within two minutes. A reading at the 3 A current limit is ambiguous.
+The lower bound of 1.750 A covers the 19 W white channel estimate plus
+the 2 W board reserve. A single verified NVS write stores both currents
+in `lamp_settings/led_load_v2`. Clearing the measurement keeps the
+adapter rating. Repeat the test after replacing strips. Earlier firmware
+ignores this record, so check the supply before a USB downgrade.
+
+For a **2.800 A** measurement, total input is 33.6 W. Subtracting the
+2 W board reserve leaves a 31.6 W LED estimate at full duty. The same
+reserve comes out of the supply budget. For mixed levels the limiter
+uses the smaller of the weighted channel sum and the highest duty
+fraction times 31.6 W. All channels scale by the same factor.
+
+| Source | LED budget after calibration | Default full RGBW | With 2.800 A measured |
+| --- | ---: | ---: | ---: |
+| 12 V / 1.5 A AUX | 16 W | 33.4% | 50.6% |
+| 12 V / 2 A AUX | 22 W | 45.9% | 69.6% |
+| 12 V / 3 A AUX | 34 W | 62.6% | 100% |
+| 12 V / 3 A USB PD | 34 W | 62.6% | 100% |
+
+The calibrated profile allows up to 36 W total input on AUX or on a
+settled, fault-free 12 V / 3 A PD contract. Other PD contracts retain
+90% utilization and the 30 W LED ceiling. The voltage override or a
+rail above 12.3 V suspends the measured profile. With limiting enabled, the AUX rating still
+applies. Custom channel ratings or a fixed combined bound disable the
+lab test at build time.
+
+### Colour and power scaling
 
 For XY color, the firmware uses the inverse of Home Assistant's Wide RGB D65 matrix,
 matching [HA's color conversion](https://github.com/home-assistant/core/blob/dev/homeassistant/util/color.py).
@@ -197,11 +242,10 @@ roughly 100%/99%/99%. PWM represents linear intensity; gamma-encoded RGB
 components are not duty percentages. The color gamut is nominal for HA
 interoperability, not an optical calibration of the strip primaries.
 
-On PD: `LED budget = min(configured cap, contract power × 90% − 2 W)`.
-A 20 W contract therefore allows about 16 W of LEDs; 36 W allows the configured
-30 W cap. AUX uses `min(LED cap, AUX PSU rating − board reserve)`: the
-current 24 W AUX supply permits 22 W for LEDs. Update AUX_POWER_MW when
-changing the AUX supply; zero inhibits AUX LED output. Estimates conservatively use
+Without calibration, PD allows 90% of the negotiated input power less
+the 2 W reserve, with a 30 W LED ceiling. A 20 W contract therefore
+allows about 16 W for LEDs. The default 24 W AUX supply permits 22 W.
+A zero AUX rating inhibits AUX output. Estimates conservatively use
 12 V channel ratings at lower voltages. There is **no current sensor**: this
 limits estimated average PWM power, not instantaneous PWM pulse current or
 short-circuit current. Validate the settings with the actual strips and supply.

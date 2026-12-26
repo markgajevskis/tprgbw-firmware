@@ -23,3 +23,5 @@ int uart_read_bytes(int, void *, size_t, uint32_t);
 int uart_write_bytes(int, const void *, size_t);
 esp_err_t uart_wait_tx_done(int, uint32_t);
 esp_err_t uart_flush_input(int);
+esp_err_t uart_disable_rx_intr(int);
+esp_err_t uart_enable_rx_intr(int);

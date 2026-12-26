@@ -53,6 +53,8 @@ void light_control_command(const ezb_zcl_cmd_hdr_t *h)
         h->cluster_id != EZB_ZCL_CLUSTER_ID_LEVEL &&
         !(mask == RGB && h->cluster_id == EZB_ZCL_CLUSTER_ID_COLOR_CONTROL) &&
         !(h->cluster_id == EZB_ZCL_CLUSTER_ID_SCENES && h->cmd_id == 5)) return;
+    /* A repeated Off can leave every Zigbee attribute unchanged. */
+    if (mask) board_load_cancel();
     portENTER_CRITICAL(&lock);
     takeover |= wired & mask;
     wired &= ~mask;

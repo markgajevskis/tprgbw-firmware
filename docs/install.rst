@@ -19,8 +19,8 @@ Open this page in **Chrome or Edge on a computer**. Close any serial monitor.
    lamp’s port, usually **USB JTAG/serial**, then choose **Connect**.
 
 For the first lighting test, use the original RGBW strips and a regulated
-**12 V / 2 A** supply on **AUX**. Custom strips or supplies may need
-different power limits.
+**12 V / 2 A** supply on **AUX**. If you use another 12 V adapter, :doc:`set its current rating <load>`
+before turning the lights on.
 
 After installation
 ------------------

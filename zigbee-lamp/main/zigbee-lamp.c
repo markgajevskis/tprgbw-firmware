@@ -17,6 +17,7 @@
 #include "light_control.h"
 #include "rs485.h"
 #include "aux_psu.h"
+#include "led_load.h"
 #include "rail_calibration.h"
 #include "pd_manager.h"
 #include "zigbee_network.h"
@@ -206,6 +207,7 @@ void app_main(void)
         return;
     }
     rail_calibration_load();
+    led_load_init();
     ESP_ERROR_CHECK(aux_psu_init());
     pd_manager_start();
     if (xTaskCreate(zigbee_task, "zigbee_main", 10240, NULL, 5, NULL) != pdPASS) ESP_ERROR_CHECK(ESP_ERR_NO_MEM);

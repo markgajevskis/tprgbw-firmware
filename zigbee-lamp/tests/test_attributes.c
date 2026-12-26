@@ -53,6 +53,7 @@ ezb_err_t ezb_zcl_attr_desc_get_value(ezb_zcl_attr_desc_t desc, void *out)
 
 static uint16_t output[4];
 static bool identifying, fail_write;
+void board_load_cancel(void) {}
 void board_set_light(const uint16_t pwm[4], bool identify)
 {
     memcpy(output, pwm, sizeof(output));

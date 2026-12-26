@@ -9,9 +9,9 @@ set(COMPONENTS main)
 
 # Keep the user-facing version independent of the Zigbee file counter.
 # Existing receivers require +N in the signed ESP application descriptor.
-set(TPRGBW_VERSION "0.1.0")
+set(TPRGBW_VERSION "0.1.4")
 if(NOT DEFINED TPRGBW_OTA_VERSION)
-    set(TPRGBW_OTA_VERSION 11)
+    set(TPRGBW_OTA_VERSION 15)
 endif()
 if(NOT TPRGBW_OTA_VERSION MATCHES "^[1-9][0-9]*$" OR TPRGBW_OTA_VERSION GREATER 4294967294)
     message(FATAL_ERROR "TPRGBW_OTA_VERSION must be a positive Zigbee file version")

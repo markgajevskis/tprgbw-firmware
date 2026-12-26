@@ -1,0 +1,51 @@
+<aside class="side" id="load">
+  <div class="eyebrow">USB setup</div>
+  <h2>Power settings</h2>
+  <p role="status">Enable JavaScript to connect the lamp.</p>
+  <dl id="load-record" hidden>
+    <dt>AUX power limit</dt><dd id="aux-limit"></dd>
+    <dt>Saved full load</dt><dd id="load-input"></dd>
+    <dt>Saved AUX rating</dt><dd id="load-rating"></dd>
+  </dl>
+  <div id="load-ready" hidden>
+    <p id="limit-note"></p>
+    <button class="secondary" type="button" id="change-limit" hidden></button>
+    <div id="load-lab">
+      <label class="check"><input id="lab-ready" type="checkbox" autocomplete="off">
+        AUX is on a 12 V lab supply with a 3 A current limit. Both lights are off.</label>
+      <button type="button" id="start-load" disabled>Run 8-second test</button>
+    </div>
+    <button class="secondary" type="button" id="edit-aux">Change AUX rating only</button>
+    <button class="secondary" type="button" id="reset-load" hidden>Clear measurement</button>
+  </div>
+  <div id="load-disable" hidden>
+    <p>On AUX, the lamp will ignore the saved adapter rating and allow all four
+      channels to run at full brightness. This setting survives restarts and updates.
+      USB PD keeps its negotiated limit.</p>
+    <label class="check"><input id="confirm-limit" type="checkbox" autocomplete="off">
+      I verified that the 12 V AUX supply can power this lamp at full brightness.</label>
+    <button type="button" id="disable-limit" disabled>Turn off AUX limit</button>
+    <button class="secondary" type="button" id="cancel-limit">Cancel</button>
+  </div>
+  <div id="load-running" hidden>
+    <progress max="8000" value="0" aria-label="Full-output test"></progress>
+    <p id="load-timer"></p>
+    <button type="button" id="stop-load">Stop test</button>
+  </div>
+  <div id="load-entry" hidden>
+    <div id="load-measurement">
+      <label for="amps">Measured current (A)</label>
+      <input id="amps" type="text" inputmode="decimal" maxlength="5" autocomplete="off" aria-describedby="amps-help">
+      <p id="amps-help">Highest steady reading at 12 V</p>
+      <label class="check"><input id="constant-voltage" type="checkbox" autocomplete="off">
+        The supply stayed at 12 V in constant voltage mode (CV).</label>
+    </div>
+    <label for="aux-amps">AUX supply rating (A)</label>
+    <input id="aux-amps" type="text" inputmode="decimal" maxlength="6" autocomplete="off" aria-describedby="aux-help">
+    <p id="aux-help">Continuous current on the 12 V adapter label</p>
+    <p id="load-preview" aria-live="polite"></p>
+    <button type="button" id="save-load" disabled>Save to lamp</button>
+    <button type="button" class="secondary" id="discard-load">Cancel</button>
+  </div>
+  <button type="button" id="read-load" disabled>Connect lamp</button>
+</aside>

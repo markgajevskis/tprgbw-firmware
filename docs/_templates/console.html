@@ -1,3 +1,26 @@
+<details id="power">
+  <summary>LED power <span id="power-state">Connect to check output</span></summary>
+  <div id="power-reading" hidden>
+    <p>AUX power limit <strong id="power-limit"></strong></p>
+    <dl>
+      <div><dt>Input and rail</dt><dd id="power-rail"></dd></div>
+      <div><dt>LED budget</dt><dd id="power-budget"></dd></div>
+      <div><dt>Requested</dt><dd id="power-demand"></dd></div>
+      <div><dt>After limiting</dt><dd id="power-output"></dd></div>
+    </dl>
+    <table aria-label="LED output levels">
+      <thead><tr><th scope="col">PWM</th>{% for channel in ('Red', 'Green', 'Blue', 'White') %}<th scope="col">{{ channel }}</th>{% endfor %}</tr></thead>
+      <tbody>
+      {% for label in ('Requested', 'Applied', 'Duty cycle') %}
+        <tr><th scope="row">{{ label }}</th>{% for channel in range(4) %}<td></td>{% endfor %}</tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p id="power-note"></p>
+  </div>
+  <p>LED watts are estimates. Check total current at the supply. Full output is 4095 on each channel.
+    <a href="{{ pathto('load') }}">Power settings →</a></p>
+</details>
 <section class="terminal" aria-label="USB serial monitor">
   <div class="terminal-bar">
     <p id="connection" role="status">Enable JavaScript to read the lamp log.</p>

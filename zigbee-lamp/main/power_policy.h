@@ -35,6 +35,10 @@ typedef struct {
 power_offer_t power_select_offer(const uint32_t *pdos, size_t count);
 uint32_t power_led_budget(uint32_t source_mw, uint32_t cap_mw,
                           uint32_t reserve_mw, unsigned utilization_percent);
+/* Original RGBW assembly on 12 V AUX. Total current includes the board. */
+#define POWER_LAB_MA 3000u
+#define POWER_LAB_MW (12u * POWER_LAB_MA)
+uint32_t power_full_load_mw(uint32_t ma, uint32_t reserve_mw, uint32_t white_mw);
 /* Keep a missing or disabled source off even when scaling is bypassed. */
 static inline uint32_t power_pwm_budget(uint32_t source_mw, uint32_t budget_mw, bool bypass)
 {

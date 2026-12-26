@@ -19,11 +19,12 @@ menu "TPRGBW power and temperature"
             Zero source and channel ratings still disable their outputs.
             This does not change voltage checks, PD negotiation or maintenance shutdown.
     config TPRGBW_LED_CAP_MW
-        int "Maximum combined LED power (mW)"
+        int "Maximum combined LED power without calibration (mW)"
         range 0 36000
         default 30000
         help
-            Applies to AUX and PD. PD also limits this to the negotiated budget.
+            Applies to AUX and PD outside the lab test and calibrated profile.
+            PD also limits this to the negotiated budget.
             This is an average PWM power estimate, not a measured current limit.
     config TPRGBW_BOARD_RESERVE_MW
         int "Power reserved for MCU, regulator and board (mW)"
@@ -37,9 +38,8 @@ menu "TPRGBW power and temperature"
             Set the continuous output rating of the connected 12 V PSU:
             1 A = 12000 mW, 2 A = 24000 mW, 3 A = 36000 mW.
             The board reserve is subtracted before applying the combined
-            LED cap. A larger PSU does not override Maximum combined LED
-            power. Zero inhibits LED output on AUX. This build-time setting
-            takes effect after rebuilding and flashing the firmware.
+            LED cap. A saved USB supply rating replaces this default.
+            Zero inhibits LED output on AUX.
     config TPRGBW_COMBINED_FULL_MW
         int "All channels combined at full duty, 12 V (mW; 0 if unknown)"
         range 0 800000
@@ -73,6 +73,20 @@ menu "TPRGBW power and temperature"
         int "White channel full-duty power at 12 V (mW; 0 disables channel)"
         range 0 200000
         default 19000
+    config TPRGBW_LAB_CALIBRATION
+        bool "Allow the USB full-output test on the standard 12 V lamp"
+        depends on !TPRGBW_DISABLE_LED_LIMITS && !TPRGBW_DISABLE_VOLTAGE_CHECK
+        depends on TPRGBW_COMBINED_FULL_MW = 0 && TPRGBW_LED_CAP_MW = 30000
+        depends on TPRGBW_BOARD_RESERVE_MW = 2000 && TPRGBW_PD_UTILIZATION_PERCENT = 90
+        depends on TPRGBW_AUX_POWER_MW > 0
+        depends on TPRGBW_RED_MW = 9600 && TPRGBW_GREEN_MW = 10200
+        depends on TPRGBW_BLUE_MW = 9100 && TPRGBW_WHITE_MW = 19000
+        default y
+        help
+            The timed USB test drives all four channels at full duty on
+            a current-limited 12 V lab supply. With a saved measurement
+            AUX and a confirmed 12 V / 3 A PD contract can use up to 34 W
+            for LEDs. Disable for other loads or a fixed 30 W LED limit.
     config TPRGBW_TEMP_OFFSET_CENTI_C
         int "Board temperature calibration offset (0.01 C)"
         range -2000 2000

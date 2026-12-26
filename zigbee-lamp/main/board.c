@@ -28,6 +28,9 @@ static const bool bypass_limits = false;
 #endif
 static portMUX_TYPE s_lock = portMUX_INITIALIZER_UNLOCKED;
 static uint16_t s_pwm[4];
+static const uint32_t board_channel_mw[4] = {CONFIG_TPRGBW_RED_MW, CONFIG_TPRGBW_GREEN_MW,
+    CONFIG_TPRGBW_BLUE_MW, CONFIG_TPRGBW_WHITE_MW};
+static uint32_t s_full_led_mw, s_aux_limit_mw = UINT32_MAX;
 static bool s_identify, s_pd_ready, s_pd_fault, s_aux_good;
 static bool s_maintenance, s_maintenance_ready;
 static bool s_ota_transfer, s_ota_trial;
@@ -42,6 +45,83 @@ static uint32_t s_pd_voltage_mv, s_pd_power_mw;
 static int16_t s_temperature = INT16_MIN;
 static board_pd_event_t s_pd_event;
 static int64_t s_pd_event_at;
+
+/* The board task owns the test deadline and the PWM hardware. The USB task
+ * can start or cancel the test, but can never extend the eight seconds. */
+#define LOAD_TEST_US (BOARD_LOAD_TEST_MS * 1000)
+#define LOAD_LINK_US 1200000
+static struct {
+    bool ready, running;
+    const char *result;
+    int64_t started, last_poll;
+} s_test;
+
+static bool test_busy(void)
+{
+    return s_maintenance || s_probe || s_ota_trial || s_ota_transfer || s_identify;
+}
+
+const char *board_load_start(void)
+{
+#ifndef CONFIG_TPRGBW_LAB_CALIBRATION
+    return "BLOCKED";
+#else
+    portENTER_CRITICAL(&s_lock);
+    const int64_t now = esp_timer_get_time();
+    const char *status = "RUN";
+    s_test.result = NULL;
+    if (s_test.running || test_busy()) status = "BUSY";
+    else if (s_rail.voltage_override || !rail_gain_valid(s_rail.gain_ppm)) status = "BLOCKED";
+    else if (!s_rail.lights_off || s_pwm[0] || s_pwm[1] || s_pwm[2] || s_pwm[3]) status = "LIGHTS";
+    else if (!s_test.ready || !s_aux_good || now - s_rail.time_us >= 100000 ||
+             !gpio_get_level(BOARD_MUX_ST)) status = "VOLTAGE";
+    else {
+        s_test.running = true;
+        s_test.started = s_test.last_poll = now;
+    }
+    portEXIT_CRITICAL(&s_lock);
+    return status;
+#endif
+}
+
+const char *board_load_poll(unsigned *remaining_ms)
+{
+    portENTER_CRITICAL(&s_lock);
+    const int64_t now = esp_timer_get_time();
+    if (now - s_test.last_poll >= LOAD_LINK_US) {
+        s_test.running = false;
+        s_test.result = NULL;
+    }
+    if (s_test.running) s_test.last_poll = now;
+    const int64_t left = s_test.started + LOAD_TEST_US - now;
+    *remaining_ms = s_test.running && left > 0 ? (left + 999) / 1000 : 0;
+    const char *status = s_test.running ? "RUN" : s_test.result ? s_test.result : "STOPPED";
+    portEXIT_CRITICAL(&s_lock);
+    return status;
+}
+
+void board_load_cancel(void)
+{
+    portENTER_CRITICAL(&s_lock);
+    s_test.running = false;
+    s_test.result = NULL;
+    portEXIT_CRITICAL(&s_lock);
+}
+
+/* Called under s_lock once per ADC sample. A trip ends the run permanently. */
+static bool test_tick(int64_t now, bool ready, bool previously_on, bool latched)
+{
+    s_test.ready = ready && s_aux_good && s_rail.lights_off && !test_busy();
+    if (!s_test.running) return false;
+    if (now - s_test.last_poll >= LOAD_LINK_US) s_test.result = "STOPPED";
+    else if (!ready || !s_aux_good) s_test.result = "VOLTAGE";
+    else if (!s_test.ready) s_test.result = "BUSY";
+    else if (previously_on && !latched) s_test.result = "DUTY";
+    else if (now - s_test.started >= LOAD_TEST_US) s_test.result = previously_on ? "DONE" : "STOPPED";
+    else return true;
+    s_test.running = false;
+    return false;
+}
 
 void board_pd_notify(board_pd_event_t event)
 {
@@ -116,7 +196,7 @@ void board_set_voltage_override(bool enabled)
 bool board_aux_power_good(void)
 {
     portENTER_CRITICAL(&s_lock);
-    bool good = s_aux_good && esp_timer_get_time() - s_rail.time_us < 100000;
+    bool good = s_aux_good && !s_test.running && esp_timer_get_time() - s_rail.time_us < 100000;
     portEXIT_CRITICAL(&s_lock);
     return good && gpio_get_level(BOARD_MUX_ST) != 0;
 }
@@ -124,7 +204,7 @@ bool board_aux_power_good(void)
 bool board_try_begin_maintenance(void)
 {
     portENTER_CRITICAL(&s_lock);
-    const bool available = !s_maintenance;
+    const bool available = !s_maintenance && !s_test.running;
     if (available) {
         s_maintenance = true;
         s_maintenance_ready = false;
@@ -151,8 +231,24 @@ void board_end_maintenance(void)
 void board_set_light(const uint16_t pwm[4], bool identify)
 {
     portENTER_CRITICAL(&s_lock);
+    s_test.running = false;
     memcpy(s_pwm, pwm, sizeof(s_pwm));
     s_identify = identify;
+    portEXIT_CRITICAL(&s_lock);
+}
+
+void board_set_power_profile(uint32_t led_mw, uint32_t aux_mw)
+{
+    portENTER_CRITICAL(&s_lock);
+    s_full_led_mw = led_mw;
+    s_aux_limit_mw = aux_mw;
+    portEXIT_CRITICAL(&s_lock);
+}
+
+void board_set_aux_limit_off(bool off)
+{
+    portENTER_CRITICAL(&s_lock);
+    s_rail.aux_limit_off = off;
     portEXIT_CRITICAL(&s_lock);
 }
 
@@ -167,6 +263,7 @@ void board_set_ota_transfer(bool active)
 {
     portENTER_CRITICAL(&s_lock);
     s_ota_transfer = active;
+    if (active) s_test.running = false;
     portEXIT_CRITICAL(&s_lock);
 }
 
@@ -174,6 +271,7 @@ void board_set_ota_trial(bool pending)
 {
     portENTER_CRITICAL(&s_lock);
     s_ota_trial = pending;
+    if (pending) s_test.running = false;
     portEXIT_CRITICAL(&s_lock);
 }
 
@@ -326,18 +424,16 @@ static void board_task(void *arg)
 {
     (void)arg;
     uint16_t last_logged_request[4] = {0};
-    bool cap_last = false;
+    bool cap_last = false, previous_aux_off = false;
     uint32_t last_logged_budget = 0;
     bool allowed_last = false;
     int64_t last_log = 0;
-    power_stability_t rail = {0}, aux_check = {0};
+    power_stability_t rail = {0}, aux_check = {0}, lab = {0};
     output_guard_t aux_guard = {0}, usb_guard = {0};
-    bool was_lit = false;
+    bool was_lit = false, testing = false;
     uint32_t previous_gain = 0;
     bool previous_override = false;
     int64_t last_temp = 0;
-    const uint32_t channel_mw[4] = {CONFIG_TPRGBW_RED_MW, CONFIG_TPRGBW_GREEN_MW,
-        CONFIG_TPRGBW_BLUE_MW, CONFIG_TPRGBW_WHITE_MW};
     for (;;) {
         const int64_t now = esp_timer_get_time();
         const bool pair_held = poll_pair_button(now);
@@ -349,6 +445,8 @@ static void board_task(void *arg)
         const bool probe = s_probe;
         const uint32_t gain = s_rail.gain_ppm;
         const bool override = s_rail.voltage_override;
+        const bool aux_off = s_rail.aux_limit_off;
+        const uint32_t measured_mw = s_full_led_mw, aux_limit = s_aux_limit_mw;
         const bool pd_ready = s_pd_ready && !s_pd_fault && now - s_pd_updated < 500000;
         const bool pd_fault = s_pd_fault;
         const uint32_t pd_mv = s_pd_voltage_mv, pd_mw = s_pd_power_mw;
@@ -371,7 +469,7 @@ static void board_task(void *arg)
         }
         const bool policy_changed = gain != previous_gain || override_changed;
         if (policy_changed) {
-            rail = aux_check = (power_stability_t){0};
+            rail = aux_check = lab = (power_stability_t){0};
             previous_gain = gain;
         }
         /* The override skips only the ADC window. USB still needs a fresh,
@@ -397,6 +495,13 @@ static void board_task(void *arg)
         /* Neither the gain nor an override may authorize PD maintenance. */
         const bool raw_aux = aux && light_power_allowed(raw_mv, true, false, 0, false);
         const bool raw_stable = power_source_stable(&aux_check, now, aux, raw_aux ? 12000 : 0);
+        const bool at_12v = rail_mv >= 11700 && rail_mv <= 12300;
+        const bool lab_stable = power_source_stable(&lab, now, aux, aux && at_12v ? 12000 : 0);
+        bool latched = true;
+        if (testing) {
+            for (int i = 0; i < 4; ++i)
+                latched &= ledc_get_duty(LEDC_LOW_SPEED_MODE, i) == BOARD_PWM_MAX;
+        }
         portENTER_CRITICAL(&s_lock);
         s_aux_good = aux && !bypass_voltage_check && !override && !s_rail.voltage_override &&
                      stable && raw_stable && !inhibited && gain == s_rail.gain_ppm;
@@ -409,24 +514,43 @@ static void board_task(void *arg)
         s_rail.check_pin_mv = adc.check_pin_mv;
         s_rail.aux = aux;
         s_rail.lights_off = lights_off;
+        const bool was_testing = testing;
+        testing = test_tick(now, lab_stable, was_testing, latched);
+        if (testing) s_rail.lights_off = false;
         portEXIT_CRITICAL(&s_lock);
-        const uint32_t source_mw = aux ? aux_psu_power_mw() : pd_mw;
-        const uint32_t budget_mw = power_led_budget(source_mw, CONFIG_TPRGBW_LED_CAP_MW,
-            CONFIG_TPRGBW_BOARD_RESERVE_MW, aux ? 100 : CONFIG_TPRGBW_PD_UTILIZATION_PERCENT);
-        const uint32_t pwm_budget = power_pwm_budget(source_mw, budget_mw, bypass_limits);
-        const bool allowed = stable && pwm_budget > 0 && !maintenance && !inhibited;
+
+        /* A lower AUX rating still applies if voltage checks are suspended.
+         * Only a settled 12 V / 3 A contract qualifies for full PD output. */
+        const uint32_t source_mw = !aux ? pd_mw :
+            aux_limit == UINT32_MAX ? aux_psu_power_mw() : aux_limit;
+        const bool calibrated = measured_mw && !override && !bypass_voltage_check &&
+            !bypass_limits && rail_gain_valid(gain) && rail_mv <= 12300;
+        const bool full_pd = calibrated && !aux && pd_ready && pd_mv == 12000 && pd_mw == POWER_LAB_MW;
+        const uint32_t cap_mw = calibrated && (aux || full_pd) ?
+            POWER_LAB_MW - CONFIG_TPRGBW_BOARD_RESERVE_MW : CONFIG_TPRGBW_LED_CAP_MW;
+        const uint32_t budget_mw = power_led_budget(source_mw, cap_mw,
+            CONFIG_TPRGBW_BOARD_RESERVE_MW, aux || full_pd ? 100 : CONFIG_TPRGBW_PD_UTILIZATION_PERCENT);
+        /* Re-evaluate the selected input on every tick. Never carry the AUX
+         * preference into PD, or combine it with the voltage override. */
+        const bool aux_bypass = aux_off && !override && !bypass_voltage_check && rail_gain_valid(gain);
+        const bool unlimited = bypass_limits || (aux && aux_bypass && budget_mw > 0);
+        const uint32_t pwm_budget = testing ? UINT32_MAX : power_pwm_budget(source_mw, budget_mw, unlimited);
+        const bool allowed = testing || (!was_testing && stable && pwm_budget > 0 && !maintenance && !inhibited);
+        const uint32_t full_mw = calibrated ? measured_mw : CONFIG_TPRGBW_COMBINED_FULL_MW;
+        /* Test output never enters the persistent Zigbee or wired light state. */
+        if (testing) {
+            for (int i = 0; i < 4; ++i) pwm[i] = BOARD_PWM_MAX;
+        }
         uint16_t requested_pwm[4];
         memcpy(requested_pwm, pwm, sizeof(requested_pwm));
         /* Reuse the limiter's normalization/estimation without a power cap.
          * This is the demand before shared scaling, not measured consumption. */
-        const uint32_t requested_mw = power_limit_pwm(requested_pwm, channel_mw,
-            CONFIG_TPRGBW_COMBINED_FULL_MW, UINT32_MAX);
+        const uint32_t requested_mw = power_limit_pwm(requested_pwm, board_channel_mw, full_mw, UINT32_MAX);
         const bool cap_active = allowed && requested_mw > pwm_budget;
         const unsigned scale_permille = !allowed ? 0 : cap_active ?
             (uint64_t)pwm_budget * 1000 / requested_mw : 1000;
         if (!allowed) memset(pwm, 0, sizeof(pwm));
-        uint32_t estimated_mw = power_limit_pwm(pwm, channel_mw,
-            CONFIG_TPRGBW_COMBINED_FULL_MW, allowed ? pwm_budget : 0);
+        uint32_t estimated_mw = power_limit_pwm(pwm, board_channel_mw, full_mw, allowed ? pwm_budget : 0);
         apply_pwm(pwm, maintenance);
         was_lit = pwm[0] || pwm[1] || pwm[2] || pwm[3];
         if (tripped)
@@ -443,17 +567,21 @@ static void board_task(void *arg)
         }
         const bool demand_changed = memcmp(requested_pwm, last_logged_request, sizeof(requested_pwm)) != 0 ||
                                     budget_mw != last_logged_budget;
-        if (override_changed || allowed != allowed_last || cap_active != cap_last || now - last_log >= 10000000 ||
+        if (override_changed || aux_off != previous_aux_off || allowed != allowed_last ||
+            cap_active != cap_last || now - last_log >= 10000000 ||
             (demand_changed && now - last_log >= 500000)) {
             ESP_LOGI(TAG, "rail=%dmV%s raw_rail=%dmV gain_ppm=%lu gpio0=%dmV adc_code=%d mux=%s PD=%s outputs=%s", rail_mv,
                      bypass_voltage_check ? " (voltage check disabled)" : override ? " (saved voltage override)" : "",
                      raw_mv, (unsigned long)gain, adc.pin_mv, adc.code,
                      aux ? "AUX/HiZ" : "USB", pd_ready ? "ready" : "unavailable",
                      allowed ? "enabled" : "inhibited");
-            ESP_LOGI(TAG, "LED cap=%s budget=%lumW requested=%lumW estimate=%lumW scale=%u.%u%% temperature=%d centi-C (invalid=-32768)",
-                bypass_limits ? "BYPASSED" : (cap_active ? "ON" : "OFF"), (unsigned long)(allowed ? budget_mw : 0),
+            ESP_LOGI(TAG, "LED cap=%s budget=%lumW requested=%lumW estimate=%lumW scale=%u.%u%% aux_limit=%s temperature=%d centi-C (invalid=-32768)",
+                testing ? "TEST" : unlimited ? "BYPASSED" : (cap_active ? "ON" : "OFF"),
+                (unsigned long)(allowed && !testing ? budget_mw : 0),
                 (unsigned long)requested_mw, (unsigned long)estimated_mw,
-                scale_permille / 10, scale_permille % 10, board_temperature_centi_c());
+                scale_permille / 10, scale_permille % 10,
+                bypass_limits ? "DEBUG" : aux_bypass ? "OFF" : aux_off ? "HELD" : "ON",
+                board_temperature_centi_c());
             ESP_LOGI(TAG, "PWM requested=%u/%u/%u/%u applied=%u/%u/%u/%u",
                 requested_pwm[0], requested_pwm[1], requested_pwm[2], requested_pwm[3],
                 pwm[0], pwm[1], pwm[2], pwm[3]);
@@ -465,6 +593,7 @@ static void board_task(void *arg)
                      gpio_get_level(BOARD_PWM_R), gpio_get_level(BOARD_PWM_G),
                      gpio_get_level(BOARD_PWM_B), gpio_get_level(BOARD_PWM_W));
             allowed_last = allowed;
+            previous_aux_off = aux_off;
             cap_last = cap_active;
             last_logged_budget = budget_mw;
             memcpy(last_logged_request, requested_pwm, sizeof(requested_pwm));

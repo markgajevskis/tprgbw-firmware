@@ -45,7 +45,7 @@ stay local. A fresh checkout of the first release has only `0.1.0` (11). Use the
    Actions secrets. Losing it requires a USB migration to change keys.
 2. Increase both `TPRGBW_VERSION` (major.minor.patch) and
    `TPRGBW_OTA_VERSION` (integer) in `zigbee-lamp/CMakeLists.txt`.
-   The next patch after `0.1.0` would be `0.1.1` with OTA number 12.
+   Include builds used for local testing when choosing the next number.
    The Basic cluster reports the short name, up to 16 bytes. The ESP
    image retains the signed `+N` suffix for earlier receivers.
 3. [Build and run the firmware tests](zigbee-lamp/OTA_DEVELOPMENT.md#build-and-publish)
@@ -106,6 +106,16 @@ any checks deferred for this release. The browser and radio are simulated in CI.
   Check that an existing pairing survives migration. Test v0.2 and v0.3.
 - Check [wired control](zigbee-lamp/MODBUS.md#bench-checks) on a spare
   lamp. Include silent broadcasts, Zigbee handover and address retention.
+- Check [power calibration](zigbee-lamp/README.md#per-lamp-led-load) on
+  a current-limited 12 V lab supply. Confirm full duty, timed shutoff
+  and cancellation on USB loss. Record voltage and actual current for
+  full RGBW, white alone and mixed levels with 2 A and 3 A AUX ratings.
+  Check a confirmed 12 V / 3 A PD contract and a weaker contract.
+  Verify both saved currents after restart and OTA. Clear the measurement
+  and check that the AUX rating remains. Check a second lamp independently.
+- Verify that the AUX power limit defaults to On. With a suitable lab supply,
+  switch it off and check the saved state after a restart. Confirm PD still
+  limits output on a weaker contract. Restore On before changing adapters.
 - Start on regulated 12 V AUX with USB disconnected. On each board intended
   for USB PD, also test cold starts with the intended charger and AUX removed.
   Record the offered voltages and resulting contract. If neither indicator

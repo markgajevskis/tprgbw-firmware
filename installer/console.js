@@ -1,4 +1,5 @@
 import { PortBusyError, usbUnavailable, withLampPort } from "./usb.js";
+import { powerReader } from "./power.js";
 
 const connection = document.querySelector("#connection");
 const connect = document.querySelector("#connect");
@@ -7,12 +8,55 @@ const pause = document.querySelector("#pause");
 const clear = document.querySelector("#clear");
 const save = document.querySelector("#save");
 const trimmed = document.querySelector("#trimmed");
+const powerState = document.querySelector("#power-state");
+const powerReading = document.querySelector("#power-reading");
 
 const limit = 65536;
 let log = "";
 let paused = false;
 let frame;
 let session;
+let readPower = powerReader();
+let sample, displayed;
+
+function showPower(force = false) {
+  if (!force && displayed === sample) return;
+  displayed = sample;
+  const live = connection.dataset.state === "live";
+  powerReading.hidden = !sample;
+  powerState.removeAttribute("data-warning");
+  if (!sample) {
+    powerState.textContent = live ? "Waiting for a report…" : "Connect to check output";
+    return;
+  }
+  const { mode, enabled, scale, override, requested, applied } = sample;
+  const outputState = !enabled ? "Output inhibited" : mode === "BYPASSED" ? "Limiter bypassed" :
+    mode === "ON" ? `Limited to ${scale.toFixed(1)}% of request` :
+    applied.some(Boolean) ? "No reduction" : "Lights off";
+  const label = paused ? "Paused" : live ? "Last report" : "Disconnected · last report";
+  powerState.textContent = `${outputState} · ${label} ${sample.timeLabel}`;
+  powerState.toggleAttribute("data-warning", !enabled || mode !== "OFF" || override);
+
+  const watts = mw => `${(mw / 1000).toFixed(2)} W`;
+  const limits = { ON: "On", OFF: "Off", HELD: "On · Off saved", DEBUG: "Off · debug build" };
+  document.querySelector("#power-limit").textContent = limits[sample.auxLimit] || "Not reported";
+  const source = sample.source === "USB" ? "USB" : enabled ? "AUX" : "AUX / Hi-Z";
+  document.querySelector("#power-rail").textContent =
+    source + (override || !sample.mv ? " · Unverified" : ` · ${(sample.mv / 1000).toFixed(2)}\u00a0V`);
+  document.querySelector("#power-budget").textContent = mode === "BYPASSED" ? "Bypassed" : watts(sample.budget);
+  document.querySelector("#power-demand").textContent = watts(sample.demand);
+  document.querySelector("#power-output").textContent = watts(sample.estimate);
+  // Keep the 100% label exclusive to the maximum PWM code.
+  const duty = applied.map(value => value === 4095 ? "100%" : `${Math.min(99.9, 100 * value / 4095).toFixed(1)}%`);
+  const values = [...requested, ...applied, ...duty];
+  powerReading.querySelectorAll("td").forEach((cell, i) => { cell.textContent = values[i]; });
+  document.querySelector("#power-note").textContent = [
+    override && "Voltage checks are disabled.",
+    sample.auxLimit === "OFF" && "The saved AUX rating is ignored. USB PD stays limited.",
+    sample.auxLimit === "HELD" && "AUX limiting stays on while voltage checks are disabled.",
+    mode === "BYPASSED" && sample.auxLimit !== "OFF" && "This firmware bypasses LED power limits.",
+  ].filter(Boolean).join(" ");
+}
 
 function status(message, state = "idle") {
   connection.textContent = message;
@@ -21,6 +65,7 @@ function status(message, state = "idle") {
   connect.textContent = state === "live" ? "Disconnect" : "Connect";
   connect.disabled = state === "pending" || state === "unavailable";
   pause.disabled = state !== "live";
+  showPower(true);
 }
 
 function render() {
@@ -29,9 +74,12 @@ function render() {
   // Treat all device output as plain text, including anything resembling HTML.
   output.textContent = log;
   output.scrollTop = output.scrollHeight;
+  showPower();
 }
 
 function append(text) {
+  const measurement = readPower(text);
+  if (measurement) sample = { ...measurement, timeLabel: new Date().toLocaleTimeString() };
   log += text.replaceAll("\r", "");
   if (log.length > limit) {
     // Drop partial lines on overflow, but also bound a stream without newlines.
@@ -46,12 +94,16 @@ function append(text) {
 
 function clearLog() {
   log = "";
+  sample = undefined;
+  readPower = powerReader();
+  showPower(true);
   output.textContent = "";
   trimmed.hidden = true;
   clear.disabled = save.disabled = true;
 }
 
 function setPaused(value) {
+  if (value) render(); // Freeze the log and the power report at the same sample.
   paused = value;
   pause.textContent = paused ? "Resume" : "Pause";
   if (!paused) {

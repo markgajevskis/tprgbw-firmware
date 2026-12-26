@@ -89,6 +89,16 @@ uint32_t power_led_budget(uint32_t source_mw, uint32_t cap_mw,
     return usable > reserve_mw ? min_u32(usable - reserve_mw, cap_mw) : 0;
 }
 
+uint32_t power_full_load_mw(uint32_t ma, uint32_t reserve_mw, uint32_t white_mw)
+{
+    /* A reading at the lab supply's current limit is ambiguous. Reject
+     * implausibly low entries too, e.g. a decimal point in the wrong place.
+     * Subtract the same fixed overhead from the reading and the PSU budget. */
+    if (!ma || ma >= POWER_LAB_MA || ma * 12 <= reserve_mw) return 0;
+    const uint32_t led_mw = ma * 12 - reserve_mw;
+    return led_mw >= white_mw ? led_mw : 0;
+}
+
 static uint64_t weighted_power(const uint16_t pwm[4], const uint32_t channel_mw[4],
                                uint32_t combined_full_mw)
 {

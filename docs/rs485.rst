@@ -11,14 +11,32 @@ Save an address
    disconnected from the RS-485 bus.
 #. Connect **J3** to your computer with a USB-C data cable. Close the
    serial console. Open this page in Chrome or Edge.
-#. Choose an unused address from **1 to 247**. For the original TPRGB
-   controller, use **1 to 31**. Choose **Save address** and select the
-   lamp's USB port.
+#. Select **Read lamp** and choose the lamp's USB port. Use a unique
+   address from **1 to 61** for TPRGBW Panel, or **1 to 31** for the
+   original TPRGB controller. Other Modbus controllers can use **1 to 247**.
+#. Enter the new address and select **Save address**. Choose the same port.
 #. Once saved, disconnect all power, including USB. Reconnect the lamp
    to the bus and restore power. The address survives firmware updates.
 
 To stop using the bus, select **Disable RS-485**, save the setting and
 restart the lamp.
+
+Check a missing lamp
+--------------------
+
+Open **Cable** in TPRGBW Panel. Check which addresses are online.
+After a change the old address can stay on the list as **Offline** for
+ten minutes. Allow a minute for the panel to find a new lamp.
+
+On firmware **0.1.4** or later, **Read lamp** shows the **saved address**
+for the next boot and the **active address** in use now. If they differ,
+restart the lamp before editing the address again.
+
+Expand **Bus diagnostics** and select **Read lamp** again while the
+controller polls the lamp. Valid requests and replies should both increase.
+If receive errors or receiver resets keep increasing, check the wiring
+and try the lamp on its own. Switching from a USB-C charger to a computer
+can restart the lamp and clear the counters.
 
 Connect a controller
 --------------------

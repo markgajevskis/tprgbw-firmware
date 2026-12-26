@@ -18,9 +18,11 @@ build_test identity main/board_identity.c
 build_test attributes main/zigbee_lights.c main/light_control.c main/light_math.c
 build_test modbus main/modbus.c main/rs485_settings.c
 build_test uart -DLAMP_OTA_VERSION=11U main/rs485.c main/modbus.c
+build_test rail_usb main/rail_usb.c
 build_test power main/power_policy.c
+build_test led_load main/led_load.c main/usb_settings.c main/power_policy.c
 build_test rail_adc main/rail_adc.c
-build_test rail main/rail_calibration.c main/power_policy.c main/light_math.c
+build_test rail main/rail_calibration.c main/usb_settings.c main/power_policy.c main/light_math.c
 build_test board main/board.c main/power_policy.c main/light_math.c
 build_test network main/zigbee_network.c
 build_test pd main/pd_manager.c main/power_policy.c
@@ -31,7 +33,9 @@ build_host/test_identity
 build_host/test_attributes
 build_host/test_modbus
 build_host/test_uart
+build_host/test_rail_usb
 build_host/test_power
+build_host/test_led_load
 build_host/test_rail_adc
 build_host/test_rail
 build_host/test_board
@@ -39,6 +43,9 @@ build_host/test_board sag
 build_host/test_board pd
 build_host/test_board mux
 build_host/test_board handover
+build_host/test_board load
+build_host/test_board limit
+build_host/test_board bench
 build_host/test_network
 build_host/test_network coordinator-restart
 build_host/test_network recovery-deadline

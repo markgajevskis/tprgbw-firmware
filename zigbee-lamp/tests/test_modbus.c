@@ -11,6 +11,12 @@ static uint8_t persisted;
 static bool missing = true, fail_commit, fail_read;
 static unsigned writes;
 
+rs485_status_t rs485_status(void)
+{
+    return (rs485_status_t){.state = RS485_RUNNING, .address = 4, .baud = 19200, .requests = 52,
+                            .replies = 51, .rx_errors = 3, .resyncs = 1, .attempts = 2};
+}
+
 esp_err_t nvs_open(const char *ns, int mode, nvs_handle_t *out)
 {
     assert(!strcmp(ns, "lamp_settings"));
@@ -69,6 +75,23 @@ static void configuration(void)
     assert(!rs485_read_address(&address) && address == 0);
     usb("TPRGBW-RS485 SET 0", "TPRGBW-RS485 SAVED 0");
     assert(rs485_read_address(&address) && address == 0);
+    usb("TPRGBW-RS485 00000001 GET!", "TPRGBW-RS485 00000001 STATUS 0 4 RUNNING 19200 52 51 3 1 2");
+    usb("TPRGBW-RS485 00000002 SET 8!", "TPRGBW-RS485 00000002 STATUS 8 4 RUNNING 19200 52 51 3 1 2");
+    unsigned before = writes;
+    usb("TPRGBW-RS485 00000003 SET 1", "TPRGBW-RS485 00000003 ERROR ADDRESS");
+    usb("TPRGBW-RS485 00000003 SET 00!", "TPRGBW-RS485 00000003 ERROR ADDRESS");
+    usb("TPRGBW-RS485 00000003 SET 248!", "TPRGBW-RS485 00000003 ERROR ADDRESS");
+    usb("TPRGBW-RS485 00000003 SET 4!5", "TPRGBW-RS485 00000003 ERROR ADDRESS");
+    usb("TPRGBW-RS485 000003 SET 4!", "TPRGBW-RS485 ERROR ADDRESS");
+    assert(writes == before && persisted == 8);
+    fail_commit = true;
+    usb("TPRGBW-RS485 12345678 SET 4!", "TPRGBW-RS485 12345678 ERROR STORAGE");
+    fail_commit = false;
+    fail_read = true;
+    usb("TPRGBW-RS485 12345678 GET!", "TPRGBW-RS485 12345678 STATUS - 4 RUNNING 19200 52 51 3 1 2");
+    fail_read = false;
+    usb("TPRGBW-RS485 12345678 SET 4!", "TPRGBW-RS485 12345678 STATUS 4 4 RUNNING 19200 52 51 3 1 2");
+    assert(rs485_read_address(&address) && address == 4);
     puts("RS-485 USB opt-in, NVS persistence, invalid data and storage failures: PASS");
 }
 

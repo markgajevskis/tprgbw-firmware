@@ -1,4 +1,5 @@
 #include "rail_calibration.h"
+#include "usb_settings.h"
 #include "board.h"
 #include "power_policy.h"
 #include "esp_log.h"
@@ -41,26 +42,13 @@ void rail_calibration_load(void)
     gain_uncertain = !rail_gain_valid(ppm);
 }
 
-static bool store_setting(const char *key, uint32_t value)
-{
-    nvs_handle_t nvs;
-    esp_err_t err = nvs_open("lamp_settings", NVS_READWRITE, &nvs);
-    if (err != ESP_OK) return false;
-    err = nvs_set_u32(nvs, key, value);
-    if (err == ESP_OK) err = nvs_commit(nvs);
-    uint32_t check = 0;
-    if (err == ESP_OK) err = nvs_get_u32(nvs, key, &check);
-    nvs_close(nvs);
-    return err == ESP_OK && check == value;
-}
-
 static const char *store_gain(uint32_t ppm)
 {
     if (!rail_gain_valid(ppm)) return "RANGE";
     /* A failed readback can leave a new gain in flash and the old one in RAM.
      * The next save must verify flash even when the requested gain matches RAM. */
     if (!gain_uncertain && board_read_rail().gain_ppm == ppm) return "OK";
-    gain_uncertain = !store_setting(KEY, ppm);
+    gain_uncertain = !usb_store_setting(KEY, ppm);
     if (gain_uncertain) return "STORAGE";
     board_set_rail_gain(ppm);
     return "OK";
@@ -113,26 +101,9 @@ static const char *measure(capture_t *capture)
     return status;
 }
 
-/* Changes to the voltage policy use the same PWM shutdown as PD maintenance.
- * Only a successful call owns the maintenance lock. */
-static const char *begin_change(void)
-{
-    if (!board_read_rail().lights_off) return "LIGHTS";
-    if (!board_try_begin_maintenance()) return "BUSY";
-    const int64_t deadline = esp_timer_get_time() + 250000;
-    while (!board_maintenance_ready()) {
-        if (esp_timer_get_time() >= deadline) {
-            board_end_maintenance();
-            return "BUSY";
-        }
-        vTaskDelay(pdMS_TO_TICKS(10));
-    }
-    return NULL;
-}
-
 static const char *apply(int raw_mv, int meter_mv, capture_t *capture)
 {
-    const char *result = begin_change();
+    const char *result = usb_begin_change();
     if (result) return result;
     if (!meter_mv) {
         /* Allow recovery on computer power even if the ADC or trim is bad. */
@@ -159,17 +130,17 @@ static const char *restore_checks(void)
     /* Restore protection immediately, even when flash storage is failing.
      * An unconfirmed write must remain visible and retryable over USB. */
     board_set_voltage_override(false);
-    override_uncertain = !store_setting(OVERRIDE_KEY, 0);
+    override_uncertain = !usb_store_setting(OVERRIDE_KEY, 0);
     return override_uncertain ? "STORAGE" : "OK";
 }
 
 static const char *enable_override(uint32_t source_epoch)
 {
-    const char *result = begin_change();
+    const char *result = usb_begin_change();
     if (result) return result;
     result = "CHANGED";
     if (board_override_ready(source_epoch)) {
-        const bool saved = store_setting(OVERRIDE_KEY, OVERRIDE_BOTH);
+        const bool saved = usb_store_setting(OVERRIDE_KEY, OVERRIDE_BOTH);
         if (saved && board_override_ready(source_epoch)) {
             board_set_voltage_override(true);
             result = "OK";

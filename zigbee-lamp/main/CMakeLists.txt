@@ -1,6 +1,7 @@
 idf_component_register(
     SRCS "zigbee-lamp.c" "zigbee_network.c" "zigbee_lights.c" "board.c" "board_identity.c" "light_math.c"
-         "power_policy.c" "rail_adc.c" "rail_calibration.c" "rail_usb.c" "pd_manager.c" "pd_startup.c"
+         "power_policy.c" "led_load.c" "usb_settings.c" "rail_adc.c" "rail_calibration.c" "rail_usb.c"
+         "pd_manager.c" "pd_startup.c"
          "aux_psu.c" "zigbee_ota.c" "ota_update.c" "light_control.c"
          "modbus.c" "rs485.c" "rs485_settings.c"
     INCLUDE_DIRS "."

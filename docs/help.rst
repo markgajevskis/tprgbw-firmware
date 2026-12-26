@@ -77,6 +77,17 @@ interruption on that input within ten seconds keeps the strips off
 on that supply. Turn **both colour and white off** in Home
 Assistant. Correct the power issue before trying a lower brightness.
 
+Colour and white get dimmer together
+-------------------------------------
+
+Both lights share the available power. When their total demand exceeds
+the LED budget, the lamp dims them together. Home Assistant keeps showing
+the brightness you selected.
+
+Open **LED power** in the :doc:`serial console <console>`. Compare the
+requested and applied levels. A value of 4095 is full output. Open :doc:`Lamp power <load>`
+to check the AUX limit, change the adapter rating or measure full output.
+
 The voltage reading looks wrong
 -------------------------------
 

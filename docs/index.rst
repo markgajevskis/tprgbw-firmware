@@ -13,4 +13,5 @@ Control colour and white light separately.
    console
    help
    calibrate
+   load
    rs485

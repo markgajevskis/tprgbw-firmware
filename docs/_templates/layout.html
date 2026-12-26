@@ -63,6 +63,8 @@
     {% endwith %}
   {% elif pagename == 'calibrate' %}
     {% include 'calibration.html' %}
+  {% elif pagename == 'load' %}
+    {% include 'load.html' %}
   {% elif pagename == 'rs485' %}
     {% include 'rs485.html' %}
   {% elif pagename in ('pair', 'help') %}

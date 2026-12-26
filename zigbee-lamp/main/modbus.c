@@ -22,6 +22,11 @@ static uint16_t crc16(const uint8_t *data, size_t size)
     return crc;
 }
 
+bool modbus_valid_frame(const uint8_t *frame, size_t size)
+{
+    return size >= 4 && size <= RTU_MAX_FRAME && crc16(frame, size) == 0;
+}
+
 static bool read_register(const modbus_status_t *s, uint16_t reg, uint16_t *value)
 {
     switch (reg) {
@@ -76,8 +81,8 @@ size_t modbus_process(const modbus_status_t *s, const uint8_t *frame, size_t siz
                       uint8_t reply[RTU_MAX_FRAME], modbus_write_t *write)
 {
     *write = (modbus_write_t){0};
-    if (!s->address || s->address > RTU_MAX_ADDRESS || size < 4 || size > RTU_MAX_FRAME ||
-        (frame[0] && frame[0] != s->address) || crc16(frame, size) != 0) return 0;
+    if (!s->address || s->address > RTU_MAX_ADDRESS || !size ||
+        (frame[0] && frame[0] != s->address) || !modbus_valid_frame(frame, size)) return 0;
     const bool broadcast = frame[0] == 0;
     uint8_t function = frame[1], error = 0;
     if (broadcast && function != WRITE && function != WRITE_MANY) return 0;

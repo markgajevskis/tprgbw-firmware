@@ -2,13 +2,15 @@
 // routed to local files. The browser never has access to a physical port.
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
 import { chromium } from "playwright-core";
 import { checkConsole } from "./console.browser.js";
 import { checkCalibration } from "./calibrate.browser.js";
 import { checkRs485 } from "./rs485.browser.js";
+import { checkLoad } from "./load.browser.js";
 
 const origin = "https://markgajevskis.github.io/tprgbw-firmware/";
-const site = new URL("../build/site/", import.meta.url);
+const site = process.argv[2] ? pathToFileURL(process.argv[2] + "/") : new URL("../build/site/", import.meta.url);
 const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN || "/usr/bin/chromium",
   chromiumSandbox: true });
 try {
@@ -30,7 +32,7 @@ try {
     return route.fulfill({ path: path.pathname });
   });
   const page = await context.newPage();
-  const pages = ["index", "install", "pair", "updates", "console", "help", "calibrate", "rs485"];
+  const pages = ["index", "install", "pair", "updates", "console", "help", "calibrate", "load", "rs485"];
   const installer = await readFile(new URL("install.html", site), "utf8");
   const localTest = installer.includes('href="ota-test.html"');
   if (localTest) pages.push("ota-test");
@@ -140,6 +142,11 @@ try {
   await calibration.close();
   assert.equal(usbRequests, 0, "Calibration must not download firmware");
 
+  const load = await context.newPage();
+  await checkLoad(load, origin);
+  await load.close();
+  assert.equal(usbRequests, 0, "LED load calibration must not download firmware");
+
   const rs485 = await context.newPage();
   await checkRs485(rs485, origin);
   await rs485.close();
@@ -162,11 +169,14 @@ try {
   await page.goto(origin + "calibrate.html");
   await page.getByText(/Use Chrome or Edge/).waitFor();
   assert.ok(await page.locator("#connect").isDisabled());
+  await page.goto(origin + "load.html");
+  await page.getByText(/Use Chrome or Edge/).waitFor();
+  assert.ok(await page.locator("#read-load").isDisabled());
   await page.goto(origin + "rs485.html");
   await page.getByText(/Use Chrome or Edge/).waitFor();
   assert.ok(await page.locator("#save-address").isDisabled());
   assert.deepEqual(errors, []);
-  console.log("Browser layout, YAML, USB installer, serial console, calibration, RS-485 and fallback checks passed.");
+  console.log("Browser layout, YAML, USB installer, serial console, voltage and load calibration, RS-485 and fallback checks passed.");
 } finally {
   await browser.close();
 }

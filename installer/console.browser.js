@@ -78,6 +78,39 @@ export async function checkConsole(page, origin, attemptInstall) {
   assert.equal(await output.textContent(), full);
   await start();
   await waitForLog("");
+  const state = page.locator("#power-state");
+  await page.locator("#power summary").click();
+  const limited = [
+    "I (1200) board: rail=12001mV raw_rail=12001mV gain_ppm=1000000 gpio0=1091mV adc_code=2071 mux=AUX/HiZ PD=unavailable outputs=enabled",
+    "I (1200) board: LED cap=ON budget=22000mW requested=47900mW estimate=21991mW scale=45.9% aux_limit=ON temperature=2400 centi-C (invalid=-32768)",
+    "I (1210) board: PWM requested=4095/4095/4095/4095 applied=1880/1880/1880/1880\n",
+  ].join("\n");
+  const inhibited = [
+    "I (3200) board: rail=5050mV mux=USB PD=unavailable outputs=inhibited",
+    "I (3200) board: LED cap=OFF budget=0mW requested=47900mW estimate=0mW scale=0.0% aux_limit=OFF temperature=2400 centi-C (invalid=-32768)",
+    "I (3200) board: PWM requested=4095/4095/4095/4095 applied=0/0/0/0\n",
+  ].join("\n");
+  await page.evaluate(chunk => send(chunk), limited);
+  await waitForLog(limited);
+  assert.match(await state.textContent(), /Limited to 45.9% of request/);
+  assert.equal(await page.locator("#power-budget").textContent(), "22.00 W");
+  assert.equal(await page.locator("#power-limit").textContent(), "On");
+  assert.equal(await page.locator("#power-output").textContent(), "21.99 W");
+  assert.deepEqual(await page.locator("#power td").allTextContents(),
+    ["4095", "1880", "45.9%"].flatMap(v => Array(4).fill(v)));
+  await page.setViewportSize({ width: 320, height: 800 });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await pause.click();
+  await page.evaluate(chunk => send(chunk), inhibited);
+  assert.match(await state.textContent(), /Limited.*Paused/);
+  await pause.click();
+  await waitForLog(limited + inhibited);
+  assert.match(await state.textContent(), /Output inhibited/);
+  assert.equal(await page.locator("#power-limit").textContent(), "Off");
+  await page.locator("#clear").click();
+  assert.ok(await page.locator("#power-reading").isHidden());
+  await waitForLog("");
+
   await page.evaluate(() => send("x".repeat(70000)));
   await page.locator("#trimmed").waitFor();
   await waitForLog("x".repeat(65536));

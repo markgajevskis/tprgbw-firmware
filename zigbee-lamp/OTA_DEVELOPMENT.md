@@ -6,10 +6,14 @@ installer and hosted Home Assistant updates.
 
 ## Power settings
 
-Release builds enable voltage checks and LED limiting. They cap the combined
-LED demand at 30 W and reserve 2 W for the board. The
-default AUX rating is 24 W, leaving 22 W for LEDs. An AUX rating saved in
-NVS takes precedence. Confirm the supply and strip ratings before use.
+Release builds enable voltage checks and LED limiting. The default
+12 V / 2 A AUX rating leaves 22 W for LEDs after the 2 W board reserve.
+Without calibration the combined LED cap is 30 W. The optional
+[USB power test](README.md#per-lamp-led-load) runs all four outputs at
+full duty on a lab supply. A saved measurement allows up to 34 W for
+LEDs on a suitable AUX supply or a confirmed 12 V / 3 A PD contract.
+From 0.1.3, the saved AUX limit can be turned off over USB. Check its
+state before testing a different adapter. USB PD keeps its budget.
 
 Use the separate build directories below. A development `sdkconfig` can
 bypass both protections. Check the resulting settings before flashing.
@@ -66,9 +70,9 @@ espsecure generate-signing-key --version 2 --scheme rsa3072 .ota-keys/lamp.pem
 
 1. Increase the release name `TPRGBW_VERSION` and integer counter
    `TPRGBW_OTA_VERSION` in `CMakeLists.txt` for every release.
-   The signed descriptor `0.1.0+11` preserves compatibility with earlier
-   receivers. OTA comparisons use 11. The Basic cluster, installer and
-   download filenames use `0.1.0`.
+   The signed descriptor `0.1.4+15` preserves compatibility with earlier
+   receivers. OTA comparisons use 15. The Basic cluster, installer and
+   download filenames use `0.1.4`.
 2. Build the image. For beta5+7 and later, use a fresh build directory or
    check that `CONFIG_COMPILER_OPTIMIZATION_SIZE=y` in the build configuration.
    GCC optimizes for size to reduce the number of 48-byte requests. The lamp
@@ -91,13 +95,13 @@ build directory's CMake cache. Use a separate directory for experiments.
 
 ## Version reporting and discovery
 
-| Endpoint 10 cluster | Attribute | Firmware `0.1.0` on v0.3 |
+| Endpoint 10 cluster | Attribute | Firmware `0.1.4` on v0.3 |
 | --- | --- | --- |
 | Basic, input `0x0000` | `hw_version` (`0x0003`) | `3` |
-| Basic, input `0x0000` | `sw_build_id` (`0x4000`) | `0.1.0` |
-| OTA Upgrade, output `0x0019` | `current_file_version` (`0x0002`) | `0x0000000B` |
+| Basic, input `0x0000` | `sw_build_id` (`0x4000`) | `0.1.4` |
+| OTA Upgrade, output `0x0019` | `current_file_version` (`0x0002`) | `0x0000000F` |
 
-The boot log also reports the release name and `OTA client ep=10 file version=11`.
+The boot log also reports the release name and `OTA client ep=10 file version=15`.
 The lamp first queries coordinator endpoint 1 after roughly a minute of
 stack operation, once online. It retries an unanswered query after five
 minutes. A normal response schedules the next check in six hours. The lamp

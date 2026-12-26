@@ -28,6 +28,13 @@ typedef enum { BOARD_PAIR_NONE, BOARD_PAIR_JOIN, BOARD_PAIR_RESET } board_pair_e
 
 void board_init(void);
 void board_set_light(const uint16_t pwm[4], bool identify);
+void board_set_power_profile(uint32_t led_mw, uint32_t aux_mw);
+void board_set_aux_limit_off(bool off);
+/* Only the local USB setup may request a timed all-channel test. */
+#define BOARD_LOAD_TEST_MS 8000u
+const char *board_load_start(void);
+const char *board_load_poll(unsigned *remaining_ms);
+void board_load_cancel(void);
 void board_set_network(board_zb_state_t state);
 /* The Zigbee task owns transfer state. app_main owns trial boot state. */
 void board_set_ota_transfer(bool active);
@@ -47,6 +54,7 @@ typedef struct {
     uint32_t gain_ppm;
     uint32_t source_epoch;
     bool voltage_override;
+    bool aux_limit_off; /* Saved preference. Voltage override suspends it. */
     bool aux;
     bool lights_off;
 } board_rail_t;

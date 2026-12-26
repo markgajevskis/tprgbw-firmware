@@ -23,3 +23,43 @@ export async function withLampPort(usePort) {
     return usePort(port);
   });
 }
+
+// Keep one selected port and lock through the command and its readback.
+export async function withLampCommands(use) {
+  return withLampPort(port => session(port, use));
+}
+
+async function session(port, use) {
+  await port.open({ baudRate: 115200 });
+  let reader, writer, timeout;
+  try {
+    reader = port.readable.getReader();
+    writer = port.writable.getWriter();
+    timeout = setTimeout(() => {
+      reader.cancel().catch(() => {});
+      writer.abort().catch(() => {});
+    }, 5000);
+    return await use(async (command, parse) => {
+      // CAN invalidates an unfinished line before the newline, even on older firmware.
+      await writer.write(new TextEncoder().encode(`\x18\n${command}\n`));
+      const decoder = new TextDecoder();
+      let buffer = "";
+      for (;;) {
+        const chunk = await reader.read();
+        if (chunk.done) throw new Error("Missing reply");
+        const lines = (buffer + decoder.decode(chunk.value, { stream: true })).split("\n");
+        buffer = lines.pop().slice(-256);
+        for (const line of lines) {
+          const result = parse(line.replace(/\x1b\[[0-9;]*m/g, "").trim());
+          if (result !== undefined) return result;
+        }
+      }
+    });
+  } finally {
+    clearTimeout(timeout);
+    await reader?.cancel().catch(() => {});
+    reader?.releaseLock();
+    writer?.releaseLock();
+    await port.close();
+  }
+}
